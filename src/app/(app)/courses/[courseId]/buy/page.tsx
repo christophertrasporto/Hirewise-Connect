@@ -6,6 +6,8 @@ import { prisma } from "@/server/db/client";
 import { requireActor } from "@/server/auth/require-actor";
 import { getEnrollmentForAgent } from "@/server/services/academy.service";
 import { NotFoundError } from "@/server/policies/authorize";
+import { getManualPaymentPanel } from "@/server/services/manual-payment.service";
+import { ManualPaymentPanel } from "@/components/payments/ManualPaymentPanel";
 import { mayaAvailableFor, reconcileMyCourse } from "@/server/services/maya-payment.service";
 import { paypalAvailableFor, reconcileMyPayPalPayment } from "@/server/services/paypal-payment.service";
 import { PageHeader, Card, Banner } from "@/components/app/ui";
@@ -58,6 +60,7 @@ export default async function BuyCoursePage({ params }: { params: Promise<{ cour
   const onboardingLock = "locked" in data && data.locked?.kind === "ONBOARDING" ? data.locked : null;
   const pricing = enrollment ? { currency: enrollment.currency, priceCents: enrollment.priceCents, priceLabel: enrollment.priceLabel } : { currency: course.currency, priceCents: course.priceCents, priceLabel: course.priceLabel };
   const methods = { maya: mayaAvailableFor(pricing), paypal: paypalAvailableFor(pricing) };
+  const manualPanel = enrollment && !onboardingLock ? await getManualPaymentPanel(prisma, actor, enrollment.id) : null;
 
   return (
     <>
@@ -119,6 +122,7 @@ export default async function BuyCoursePage({ params }: { params: Promise<{ cour
             <>
               <PurchaseForm courseId={courseId} priceLabel={pricing.priceLabel} free={pricing.priceCents === 0} methods={methods} allowPromo={!enrollment} />
               {enrollment && <PendingPromoBox enrollmentId={enrollment.id} promo={enrollment.promo} />}
+              {manualPanel && <div className="mt-5 border-t border-ink-100 pt-5"><ManualPaymentPanel enrollmentId={manualPanel.enrollmentId} priceLabel={pricing.priceLabel} code={manualPanel.code} details={manualPanel.details} claim={manualPanel.claim ? { status: manualPanel.claim.status, reference: manualPanel.claim.reference, hasProof: manualPanel.claim.hasProof, rejectReason: manualPanel.claim.rejectReason } : null} /></div>}
             </>
           )}
         </Card>

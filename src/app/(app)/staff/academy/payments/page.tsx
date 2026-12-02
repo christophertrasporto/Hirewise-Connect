@@ -3,6 +3,8 @@ import Link from "next/link";
 import { prisma } from "@/server/db/client";
 import { requireActor } from "@/server/auth/require-actor";
 import { listPendingCoursePayments, listRecentPaidEnrollments } from "@/server/services/academy.service";
+import { listManualPayments } from "@/server/services/manual-payment.service";
+import { ManualPaymentQueue } from "@/components/payments/ManualPaymentQueue";
 import { priceLabel } from "@/server/views/academy.views";
 import { Card, EmptyState, fmtDate } from "@/components/app/ui";
 import { PaymentForm } from "@/components/academy/CourseActions";
@@ -12,9 +14,14 @@ export const metadata: Metadata = { title: "Academy · Payments" };
 
 export default async function StaffAcademyPaymentsPage() {
   const actor = await requireActor();
-  const [rows, paid] = await Promise.all([listPendingCoursePayments(prisma, actor), listRecentPaidEnrollments(prisma, actor)]);
+  const [rows, paid, claims] = await Promise.all([listPendingCoursePayments(prisma, actor), listRecentPaidEnrollments(prisma, actor), listManualPayments(prisma, actor, "SUBMITTED")]);
   return (
     <div className="space-y-5">
+    <Card title={`GCash, QR and bank payments to check (${claims.length})`} description="Buyers who paid Hirewise directly and sent a reference number or screenshot. Check that the money arrived in your account, then approve it: the course unlocks and the sale is recorded. If it did not arrive or the amount is wrong, reject it with a reason.">
+      {claims.length === 0 ? <EmptyState title="Nothing waiting for review" /> : (
+        <ManualPaymentQueue claims={claims.map((c) => ({ id: c.id, buyerName: c.buyerName, buyerProfileId: c.buyerProfileId, courseTitle: c.courseTitle, amountLabel: priceLabel(c.amountMinor, c.currency), paymentCode: c.paymentCode, reference: c.reference, hasProof: c.hasProof, submittedLabel: fmtDate(c.submittedAt), canApprove: c.canApprove, approveBlockedReason: c.approveBlockedReason }))} />
+      )}
+    </Card>
     <Card title="Pending course payments" description="Talent pays Hirewise offline (bank transfer, GCash). Record the amount and reference, or waive with a reason. Every entry is audited.">
       {rows.length === 0 ? <EmptyState title="No pending payments" /> : (
         <ul className="divide-y divide-ink-100">

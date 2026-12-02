@@ -11,6 +11,7 @@ export default async function StaffAcademyLayout({ children }: { children: React
     can(actor, "course.manage") ? { href: "/courses/manage/categories", label: "Categories" } : null,
     can(actor, "course.payment.record") ? { href: "/staff/academy/payments", label: "Payments" } : null,
     can(actor, "course.payment.record") ? { href: "/staff/academy/purchases", label: "All purchases" } : null,
+    can(actor, "settings.manage") ? { href: "/staff/academy/payment-details", label: "Payment details" } : null,
     can(actor, "course.payment.record") ? { href: "/staff/academy/access-codes", label: "Access codes" } : null,
     can(actor, "promo.manage") ? { href: "/staff/academy/promos", label: "Promo codes" } : null,
     can(actor, "course.manage") ? { href: "/staff/academy/onboarding", label: "Onboarding" } : null,

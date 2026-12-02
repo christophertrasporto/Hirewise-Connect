@@ -139,6 +139,17 @@ export const SETTING_SCHEMAS = {
     .default(() => ({ coachShareBps: 6000, refundWindowDays: 14, holdBufferDays: 7, minimumWithdrawalMinor: 50_000, showBuyerEmail: false })),
   /** Public Academy. With requireApproval off, a coach publishes their own course (it still needs a published lesson). */
   academy: z.object({ requireApproval: z.boolean().default(true) }).default(() => ({ requireApproval: true })),
+  /** Manual course payments (GCash, QR, bank): what a buyer is shown. The QR image is a private-storage key; nothing here is secret. */
+  manualPayments: z
+    .object({
+      enabled: z.boolean().default(false),
+      gcashName: z.string().max(120).default(""),
+      gcashNumber: z.string().max(40).default(""),
+      qrKey: z.string().max(300).nullable().default(null),
+      bankDetails: z.string().max(1000).default(""),
+      instructions: z.string().max(1000).default(""),
+    })
+    .default(() => ({ enabled: false, gcashName: "", gcashNumber: "", qrKey: null, bankDetails: "", instructions: "" })),
   /** Promo codes: a use reserved on an unpaid enrolment is released after this many days. */
   promos: z.object({ reservationDays: z.number().int().min(1).max(90).default(7) }).default(() => ({ reservationDays: 7 })),
   /** Referral affiliate program. Money is integer minor units of payoutCurrency (USD cents by default). */

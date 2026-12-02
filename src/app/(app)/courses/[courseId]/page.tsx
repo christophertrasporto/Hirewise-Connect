@@ -14,6 +14,8 @@ import { PayWithPayPalButton } from "@/components/academy/PayWithPayPal";
 import { PartnerCoursePanel } from "@/components/academy/PartnerCoursePanel";
 import { EnrolWithPromo, PendingPromoBox } from "@/components/academy/PromoCode";
 import { AccessCodeBox } from "@/components/academy/AccessCodeBox";
+import { getManualPaymentPanel } from "@/server/services/manual-payment.service";
+import { ManualPaymentPanel } from "@/components/payments/ManualPaymentPanel";
 import { mayaAvailableFor, reconcileMyCourse } from "@/server/services/maya-payment.service";
 import { paypalAvailableFor, reconcileMyPayPalPayment } from "@/server/services/paypal-payment.service";
 import { LessonContent, LessonOutline, embedUrl } from "@/components/academy/LessonContent";
@@ -46,6 +48,7 @@ export default async function CoursePage({ params, searchParams }: { params: Pro
   }
   const onboardingLock = "locked" in data ? data.locked : null;
   const locked = enrollment?.paymentStatus === "PENDING";
+  const manualPanel = locked && !onboardingLock ? await getManualPaymentPanel(prisma, actor, enrollment!.id) : null;
   const mayaOk = locked && mayaAvailableFor({ currency: enrollment!.currency, priceCents: enrollment!.priceCents });
   const paypalOk = locked && paypalAvailableFor({ currency: enrollment!.currency, priceCents: enrollment!.priceCents });
   const onlineOk = mayaOk || paypalOk;
@@ -64,6 +67,7 @@ export default async function CoursePage({ params, searchParams }: { params: Pro
       {pay === "success" && locked && <div className="mb-6"><Banner tone="info" title="Waiting for your payment to be confirmed">This usually takes a few seconds. Refresh the page in a moment. If you were charged and the course stays locked, contact your account manager with your payment receipt.</Banner></div>}
       {(pay === "failed" || pay === "cancelled") && locked && <div className="mb-6"><Banner tone="warn" title={pay === "failed" ? "The payment did not go through" : "You cancelled the payment"}>Nothing was charged. You can try again below or pay by bank transfer or GCash.</Banner></div>}
       {locked && <div className="mb-6"><Banner tone="warn" title={`Payment of ${enrollment!.priceLabel} pending${enrollment!.listPriceLabel ? ` (was ${enrollment!.listPriceLabel})` : ""}`}>{onlineOk ? `Pay online with ${onlineNames} and the lessons unlock automatically, or send the fee to Hirewise by bank transfer or GCash and share the reference with your coach or account manager.` : "Send the course fee to Hirewise (bank transfer or GCash) and share the reference with your coach or account manager. The lessons unlock as soon as the payment is recorded."}<PendingPromoBox enrollmentId={enrollment!.id} promo={enrollment!.promo} />{onlineOk && <div className="mt-4 flex flex-wrap gap-6">{mayaOk && <div className="max-w-sm"><PayWithMayaButton enrollmentId={enrollment!.id} priceLabel={enrollment!.priceLabel} /></div>}{paypalOk && <div className="max-w-sm"><PayWithPayPalButton enrollmentId={enrollment!.id} priceLabel={enrollment!.priceLabel} /></div>}</div>}<div className="mt-3"><AccessCodeBox courseId={course.id} /></div></Banner></div>}
+      {manualPanel && <div className="mb-6 max-w-2xl"><ManualPaymentPanel enrollmentId={manualPanel.enrollmentId} priceLabel={enrollment!.priceLabel} code={manualPanel.code} details={manualPanel.details} claim={manualPanel.claim ? { status: manualPanel.claim.status, reference: manualPanel.claim.reference, hasProof: manualPanel.claim.hasProof, rejectReason: manualPanel.claim.rejectReason } : null} /></div>}
       {completed && <div className="mb-6"><Banner tone="success" title={`Completed ${fmtDate(enrollment!.completedAt)}`}>{enrollment!.examScore !== null ? `Best quiz score ${enrollment!.examScore}%.` : ""}{course.certification ? ` Certification: ${course.certification.name}.` : ""}</Banner></div>}
       {enrollment && !locked && !completed && course.welcomeMessage && <div className="mb-6"><Banner tone="info" title="From your coach">{course.welcomeMessage}</Banner></div>}
 

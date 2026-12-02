@@ -1850,6 +1850,7 @@ model CourseEnrollment {
   /// Currency of priceCents and paidCents (a snapshot of the course currency at enrolment).
   currency       String          @default("USD") @db.Char(3)
   onlinePayments OnlinePayment[]
+  manualPayments ManualPayment[]
 
   /// Promo codes: the course price before a code was applied. priceCents is always the amount payable.
   listPriceCents   Int?
@@ -3659,6 +3660,37 @@ model OnlinePayment {
   @@unique([provider, checkoutId])
   @@index([enrollmentId, status])
   @@index([status, createdAt])
+}
+
+/// A buyer's claim that they paid Hirewise by GCash, QR, or bank transfer, waiting for staff to check the money arrived.
+/// It settles nothing by itself: only an approval (staff) calls settleEnrollmentPaymentTx.
+enum ManualPaymentStatus {
+  SUBMITTED
+  APPROVED
+  REJECTED
+}
+
+model ManualPayment {
+  id           String              @id @default(cuid())
+  enrollmentId String
+  enrollment   CourseEnrollment    @relation(fields: [enrollmentId], references: [id])
+  /// The buyer's GCash or bank reference number, upper case with no spaces. Null when they sent a screenshot only.
+  reference    String?
+  /// Private screenshot in storage under manual-payments/<enrollmentId>/. Null when they sent a reference only.
+  proofKey     String?
+  /// The code the buyer was told to put in their payment message (derived from the enrolment id).
+  paymentCode  String
+  /// The amount due when they submitted (the enrolment's price at that moment).
+  amountMinor  Int
+  currency     String              @db.Char(3)
+  status       ManualPaymentStatus @default(SUBMITTED)
+  submittedAt  DateTime            @default(now())
+  reviewedById String?
+  reviewedAt   DateTime?
+  rejectReason String?
+
+  @@index([status, submittedAt])
+  @@index([enrollmentId, status])
 }
 
 enum PromoDiscountType {

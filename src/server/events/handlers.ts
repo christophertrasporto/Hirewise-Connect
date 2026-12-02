@@ -337,6 +337,14 @@ export const EVENT_HANDLERS: { [T in DomainEventType]: EventHandler<T> } = {
     }
   },
 
+  MANUAL_PAYMENT_SUBMITTED: async (db, p) => {
+    await notifyStaff(db, ["SALES", "ADMIN"], { type: "MANUAL_PAYMENT_SUBMITTED", title: `Payment to review: ${p.courseTitle}`, body: `${p.buyerName} says they paid for ${p.courseTitle}. Check the money arrived, then approve or reject it under Staff > Academy > Payments.`, dedupeKey: `manual-payment:${p.manualPaymentId}` });
+  },
+
+  MANUAL_PAYMENT_REJECTED: async (db, p) => {
+    await notifyUser(db, { userId: p.agentUserId, type: "MANUAL_PAYMENT_REJECTED", title: `We could not confirm your payment for ${p.courseTitle}`, body: `${p.reason} You can send the reference number or a screenshot again from the course page.`, dedupeKey: `manual-payment-rejected:${p.manualPaymentId}` });
+  },
+
   COURSE_PAYMENT_RECORDED: async (db, p) => {
     await notifyUser(db, { userId: p.agentUserId, type: "COURSE_PAYMENT_RECORDED", title: `${p.courseTitle} is unlocked`, body: p.waived ? "Hirewise waived the course fee. You can start the course now." : "Your payment was recorded. You can start the course and take the exam.", email: { to: p.agentEmail }, dedupeKey: `CPAID:${p.enrollmentId}` });
   },
