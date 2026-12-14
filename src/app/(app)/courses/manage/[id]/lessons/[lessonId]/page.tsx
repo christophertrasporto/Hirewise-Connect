@@ -74,7 +74,7 @@ export default async function LessonPage({ params, searchParams }: { params: Pro
               <QuestionBuilder courseId={course.id} lessonId={lesson.id} lessons={questionLessons} questions={lesson.questions.map((q) => ({ id: q.id, type: q.type, prompt: q.prompt, explanation: q.explanation, points: q.points, isRequired: q.isRequired, state: q.state === "SUGGESTED" ? "DRAFT" : q.state, keywords: q.keywords, topic: q.topic, difficulty: q.difficulty, version: q.version, choices: q.choices.map((c) => ({ id: c.id, text: c.text, isCorrect: c.isCorrect })) }))} />
             </>
           ) : (
-            <p className="text-[14px] text-ink-500">{meta.label} lessons have no questions. Change the lesson type to Quiz, Assessment, or Audio to add some.</p>
+            <p className="text-[14px] text-ink-500">{meta.label} lessons have no questions. Change the lesson type to Questions, Assessment, Audio, or Video to add some.</p>
           )}
         </Card>
       )}
