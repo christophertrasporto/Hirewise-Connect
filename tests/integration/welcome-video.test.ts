@@ -110,14 +110,13 @@ describe("a course cannot go live without its welcome video", () => {
     expect((await db.academyCourse.findUniqueOrThrow({ where: { id: c.id } })).status).toBe("PUBLISHED");
   });
 
-  it("restoring an archived course needs it as well", async () => {
+  it("unarchiving does not need it, so an old course can be reopened and then worked on", async () => {
     const c = await course("Archived welcome");
     const w = await welcome(c.moduleId, c.id);
     await publishCourse(db, admin(), c.id, {});
     await archiveCourse(db, admin(), c.id);
     await db.courseLesson.delete({ where: { id: w.id } });
-    await expect(restoreCourse(db, admin(), c.id)).rejects.toThrow(/no welcome video/);
-    await welcome(c.moduleId, c.id);
+    // The course still has its ordinary published lesson, but no welcome video now.
     await restoreCourse(db, admin(), c.id);
     expect((await db.academyCourse.findUniqueOrThrow({ where: { id: c.id } })).status).toBe("PUBLISHED");
   });

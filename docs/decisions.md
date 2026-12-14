@@ -184,3 +184,7 @@ Requested by the owner: keep the profile simple, no required voice or video reco
 ## 2026-11-21: Unarchive button for courses
 
 An archived course could only be brought back from Staff, Academy (a "Restore" button). The course builder just said "Archived", so an Admin looking at the course had no way to bring it back. The builder's overview and settings (Danger zone) now show an "Unarchive course" button to an Admin on an archived course, the staff list button is renamed "Unarchive", and a coach is told to contact Admin. It calls the existing `restoreCourse` (`course.manage` only, unchanged), which still needs at least one published lesson and, like every go-live, a welcome video; both refusals now say so in plain words (`UserMessageError`) instead of "Something went wrong". No migration.
+
+## 2026-12-14: Unarchiving does not need a welcome video
+
+Requested by the owner, who could not reopen older courses in order to work on them. `restoreCourse` no longer asks for a welcome video; it still needs at least one published lesson, and a partner course still needs its link, partner name, and cover. Submitting and publishing are unchanged. An unarchived course without the video is live at once and is listed in the staff Academy warning, like courses that were live before the rule.

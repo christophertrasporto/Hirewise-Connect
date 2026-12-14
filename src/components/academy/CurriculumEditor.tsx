@@ -8,7 +8,7 @@ import { idle, type ActionResult } from "@/server/http/action-result";
 import { Checkbox, Field, FormAlert, Input, Select, SubmitButton, Textarea } from "@/components/ui/Form";
 import { cn } from "@/lib/cn";
 import { acceptFor, checkUploadFile, describeUploadFailure, formatMb, LESSON_UPLOAD_RULES, uploadMimeFor } from "@/lib/lesson-upload";
-import { fmtBytes, fmtDuration, LESSON_TYPE_META, type LessonContentType } from "@/components/academy/lesson-meta";
+import { fmtBytes, fmtDuration, LESSON_TYPE_META, lessonTypeChoices, type LessonContentType } from "@/components/academy/lesson-meta";
 
 export type LessonValue = {
   id: string;
@@ -239,7 +239,7 @@ export function LessonForm({ courseId, modules, moduleId, lesson, onDone, sectio
           <div>
             <p className="mb-2 text-[13px] font-semibold text-ink-700">Lesson type</p>
             <div className="flex flex-wrap gap-2">
-              {(Object.keys(LESSON_TYPE_META) as LessonContentType[]).map((t) => {
+              {lessonTypeChoices(lesson?.contentType).map((t) => {
                 const I = LESSON_TYPE_META[t].icon;
                 return (
                   <button key={t} type="button" onClick={() => setType(t)} className={cn("inline-flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-[13px] font-semibold transition", type === t ? "border-brand-500 bg-brand-500 text-white" : "border-ink-200 bg-white text-ink-600 hover:border-brand-300")}>

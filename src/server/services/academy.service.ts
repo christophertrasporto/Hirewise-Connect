@@ -319,14 +319,19 @@ export async function archiveCourse(db: PrismaClient, actor: Actor, courseId: st
   });
 }
 
-/** Admin brings an archived course back to published (for example the free Freelancers Foundation program). */
+/**
+ * Admin brings an archived course back to published (for example the free Freelancers Foundation program). Unlike a
+ * first go-live it does not ask for the welcome video, so an old course can be reopened and then worked on; staff pages
+ * keep flagging it. A partner course still needs its link, partner name, and cover.
+ */
 export async function restoreCourse(db: PrismaClient, actor: Actor, courseId: string) {
   authorize(actor, "course.manage");
   const c = await academyRepository.findCourse(db, courseId);
   if (!c) throw new NotFoundError();
   if (c.status !== "ARCHIVED") throw new UserMessageError("Only an archived course can be unarchived.");
   if (publishedLessonCount(c) === 0) throw new UserMessageError("The course needs at least one published lesson before it can go live again.");
-  assertWelcomeVideo(c, UserMessageError);
+  const partnerProblem = c.externalUrl ? partnerPublishProblem(c) : null;
+  if (partnerProblem) throw new UserMessageError(partnerProblem);
   await db.$transaction(async (tx) => {
     await academyRepository.setCourseStatus(tx, c.id, "PUBLISHED", { publishedById: actor.userId, publishedAt: c.publishedAt ?? new Date() });
     await audit(tx, { actor, action: "COURSE_RESTORED", entityType: "AcademyCourse", entityId: c.id, previousValue: { status: "ARCHIVED" }, newValue: { status: "PUBLISHED" } });
