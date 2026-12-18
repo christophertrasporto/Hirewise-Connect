@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { cn } from "@/lib/cn";
 
-/** Logo accent blue (the bright blue of the Hirewise course artwork). public/brand/hirewise-connect-logo-blue.png is the supplied artwork in this blue. */
-export const LOGO_ACCENT = "#1677F2";
+/** Logo accent teal, matching the Hirewise Academy green. (public/brand/hirewise-connect-logo-blue.png, used in emails, is still the blue artwork.) */
+export const LOGO_ACCENT = "#1a9e8c";
 
 /**
  * The "H" mark: two stems with a blue growth arrow sweeping up through the crossbar.
