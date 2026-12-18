@@ -1,4 +1,4 @@
-import { LayoutDashboard, UserCircle, Building2, FileSignature, Users, Bell, Film, Search, Bookmark, ClipboardCheck, ListChecks, CalendarClock, ClipboardList, Handshake, Lock, ShieldAlert, GraduationCap, Receipt, BarChart3, LineChart, UserCog, Settings, Rocket, Fingerprint, ShieldCheck, MessageSquare, Flag, Briefcase, Gift, Wallet } from "lucide-react";
+import { LayoutDashboard, UserCircle, Building2, FileSignature, Users, Bell, Film, Search, Bookmark, ClipboardCheck, ListChecks, CalendarClock, ClipboardList,  ShieldAlert, GraduationCap, BarChart3, LineChart, UserCog, Settings, Rocket, Fingerprint, ShieldCheck, MessageSquare, Flag, Gift, Wallet } from "lucide-react";
 import { prisma } from "@/server/db/client";
 import { requireAuth } from "@/server/auth/require-actor";
 import { can } from "@/server/policies/authorize";
@@ -13,34 +13,25 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   const nav: NavItem[] = [{ href: "/dashboard", label: "Dashboard", icon: <LayoutDashboard /> }];
   if (actor.role === "AGENT" && actor.agentProfileId) {
-    nav.push({ href: "/profile", label: "My profile", icon: <UserCircle /> });
-    nav.push({ href: "/profile/media", label: "Video & voice", icon: <Film /> });
-    nav.push({ href: "/opportunities", label: "Opportunities", icon: <Briefcase /> });
-    nav.push({ href: "/interviews", label: "Interviews", icon: <CalendarClock /> });
-    nav.push({ href: "/placements", label: "Placements", icon: <Handshake /> });
     nav.push({ href: "/courses", label: "Courses", icon: <GraduationCap /> });
+    nav.push({ href: "/profile", label: "My profile", icon: <UserCircle /> });
+    nav.push({ href: "/profile/media", label: "Video intro", icon: <Film /> });
+    nav.push({ href: "/interviews", label: "Interviews", icon: <CalendarClock /> });
     nav.push({ href: "/refer", label: "Refer & Earn", icon: <Gift /> });
   }
   if (actor.role === "CLIENT") {
     nav.push({ href: "/talent", label: "Find talent", icon: <Search /> });
     nav.push({ href: "/partners", label: "Partner Teams", icon: <ShieldCheck /> });
-    nav.push({ href: "/opportunities", label: "Opportunities", icon: <Briefcase /> });
     nav.push({ href: "/shortlist", label: "Shortlist", icon: <Bookmark /> });
     nav.push({ href: "/interviews", label: "Interviews", icon: <CalendarClock /> });
     nav.push({ href: "/requirements", label: "Requirements", icon: <ClipboardList /> });
-    nav.push({ href: "/placements", label: "Placements", icon: <Handshake /> });
-    nav.push({ href: "/billing", label: "Billing", icon: <Receipt /> });
     nav.push({ href: "/company", label: "Company", icon: <Building2 /> });
   }
   if (can(actor, "client.read")) nav.push({ href: "/staff/clients", label: "Clients", icon: <Building2 /> });
   if (can(actor, "agent.read_public") && actor.role !== "COACH") nav.push({ href: "/staff/talent", label: "Talent", icon: <Users /> });
-  if (can(actor, "media.review")) nav.push({ href: "/staff/media", label: "Media review", icon: <ClipboardCheck /> });
+  if (can(actor, "media.review")) nav.push({ href: "/staff/client-documents", label: "Client documents", icon: <ClipboardCheck /> });
   if (can(actor, "shortlist.read_all")) nav.push({ href: "/staff/shortlists", label: "Shortlist activity", icon: <ListChecks /> });
-  if (can(actor, "opportunity.manage") || can(actor, "requirement.read")) nav.push({ href: "/staff/opportunities", label: "Opportunities", icon: <Briefcase /> });
   if (can(actor, "interview.read_all")) nav.push({ href: "/staff/interviews", label: "Interview requests", icon: <CalendarClock /> });
-  if (can(actor, "placement.read_all")) nav.push({ href: "/staff/placements", label: "Placements", icon: <Handshake /> });
-  if (can(actor, "reservation.manage")) nav.push({ href: "/staff/reservations", label: "Reservations", icon: <Lock /> });
-  if (can(actor, "billing_rate.approve") || can(actor, "invoice.manage") || can(actor, "deposit.read")) nav.push({ href: "/staff/commercial", label: "Commercial", icon: <Receipt /> });
   if (can(actor, "report.revenue") || can(actor, "report.pipeline")) nav.push({ href: "/staff/reports", label: "Reports", icon: <BarChart3 /> });
   if (can(actor, "report.talent") || can(actor, "report.pipeline") || can(actor, "report.academy") || can(actor, "client.read")) nav.push({ href: "/staff/analytics", label: "Analytics", icon: <LineChart /> });
   if (can(actor, "user.manage")) nav.push({ href: "/staff/users", label: "Users", icon: <UserCog /> });
@@ -64,7 +55,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   else if (actor.role === "AGENT" || actor.role === "CLIENT" || actor.role === "APPLICANT") nav.push({ href: "/apply/agency", label: "Apply for Agency", icon: <Building2 /> });
   if (actor.role === "AGENT" || actor.role === "CLIENT") nav.push({ href: "/account/agreements", label: "Agreements", icon: <FileSignature /> });
   nav.push({ href: "/notifications", label: "Notifications", icon: <Bell /> });
-  if (can(actor, "course.create_own") || can(actor, "course.manage") || can(actor, "course.payment.record") || can(actor, "certification.review")) nav.splice(1, 0, { href: "/courses", label: "Courses", icon: <GraduationCap /> });
+  if (can(actor, "course.create_own") || can(actor, "course.manage") || can(actor, "course.payment.record") || can(actor, "certification.review")) {
+    if (!nav.some((n) => n.href === "/courses")) nav.splice(1, 0, { href: "/courses", label: "Courses", icon: <GraduationCap /> });
+  }
 
   const tone: ShellTone = actor.role === "AGENT" || actor.role === "CLIENT" || actor.role === "APPLICANT" || actor.role === "AGENCY_OWNER" || actor.role === "AGENCY_MANAGER" ? "app" : "staff";
   const unread = (await notificationRepository.listForUser(prisma, actor.userId, 50)).filter((n) => !n.readAt).length;

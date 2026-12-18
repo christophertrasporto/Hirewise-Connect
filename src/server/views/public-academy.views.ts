@@ -39,7 +39,7 @@ export type PublicCourseCard = {
 };
 
 /** What the catalog sorts by: the card plus fields that are never shown. */
-export type SortableCard = PublicCourseCard & { sortEnrolled: number; publishedAt: string | null; featuredRank: number | null };
+export type SortableCard = PublicCourseCard & { sortEnrolled: number; publishedAt: string | null; featuredRank: number | null; startOrder: number | null };
 
 export function coverUrlFor(c: { id: string; thumbnailKey: string | null; updatedAt: Date }): string | null {
   return c.thumbnailKey ? `/api/academy/thumbnail/${c.id}?v=${c.updatedAt.getTime()}` : null;
@@ -75,11 +75,12 @@ export function toSortableCard(c: CardRow, extra: { enrolled: number; rating: { 
     sortEnrolled: extra.enrolled,
     publishedAt: c.publishedAt ? c.publishedAt.toISOString() : null,
     featuredRank: c.featuredRank,
+    startOrder: c.isRequired ? c.displayOrder : null,
   };
 }
 
 export function toCard(s: SortableCard): PublicCourseCard {
-  const { sortEnrolled: _e, publishedAt: _p, featuredRank: _f, ...card } = s;
+  const { sortEnrolled: _e, publishedAt: _p, featuredRank: _f, startOrder: _s, ...card } = s;
   return card;
 }
 

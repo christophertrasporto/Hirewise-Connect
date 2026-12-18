@@ -15,7 +15,7 @@ export function isPreviewable(contentType: string): boolean {
 export const CATALOG_SORTS = ["popular", "newest", "rating", "price-low", "price-high"] as const;
 export type CatalogSort = (typeof CATALOG_SORTS)[number];
 export const CATALOG_SORT_LABELS: Record<CatalogSort, string> = {
-  popular: "Most popular",
+  popular: "Recommended",
   newest: "Newest",
   rating: "Highest rated",
   "price-low": "Price: low to high",
@@ -98,10 +98,15 @@ export function isUnfiltered(q: CatalogQuery): boolean {
   return !q.q && !q.category && q.price === "any" && !q.level && !q.preview && q.sort === "popular";
 }
 
-export type CatalogSortable = { sortEnrolled: number; ratingAverage: number | null; ratingCount: number; priceCents: number; publishedAt: string | null; title: string; /** A partner course has no price of ours, so a price sort puts it after the rest. */ partner?: unknown };
+export type CatalogSortable = { sortEnrolled: number; /** Set only on a required course: its place in the start-here path (display order). Required courses lead the recommended sort. */ startOrder?: number | null; ratingAverage: number | null; ratingCount: number; priceCents: number; publishedAt: string | null; title: string; /** A partner course has no price of ours, so a price sort puts it after the rest. */ partner?: unknown };
 
 function byTitle(a: CatalogSortable, b: CatalogSortable) {
   return a.title.localeCompare(b.title);
+}
+
+/** Required courses first, in their display order; every other course after them. */
+function startRank(r: CatalogSortable): number {
+  return r.startOrder == null ? Number.MAX_SAFE_INTEGER : r.startOrder;
 }
 
 /** Orders cards for a sort choice. Ties fall back to the title so the order is stable between requests. */
@@ -120,7 +125,7 @@ export function sortCatalog<T extends CatalogSortable>(rows: T[], sort: CatalogS
       case "price-high":
         return Number(!!a.partner) - Number(!!b.partner) || b.priceCents - a.priceCents || byTitle(a, b);
       default:
-        return b.sortEnrolled - a.sortEnrolled || rank(b) - rank(a) || byTitle(a, b);
+        return startRank(a) - startRank(b) || b.sortEnrolled - a.sortEnrolled || rank(b) - rank(a) || byTitle(a, b);
     }
   });
   return out;

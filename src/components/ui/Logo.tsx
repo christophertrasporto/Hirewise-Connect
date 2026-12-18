@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { cn } from "@/lib/cn";
 
-/** Logo accent blue (the bright blue of the Hirewise course artwork). public/brand/hirewise-connect-logo-blue.png is the supplied artwork in this blue. */
-export const LOGO_ACCENT = "#1677F2";
+/** Logo accent teal, matching the Hirewise Academy green. (public/brand/hirewise-connect-logo-blue.png, used in emails, is still the blue artwork.) */
+export const LOGO_ACCENT = "#1a9e8c";
 
 /**
  * The "H" mark: two stems with a blue growth arrow sweeping up through the crossbar.
@@ -49,7 +49,7 @@ export function Logo({
         </span>
         {tagline && (
           <span className={cn("mt-1.5 flex flex-wrap items-center gap-x-1.5 text-[8.5px] font-semibold uppercase tracking-[0.16em]", muted)}>
-            {["Talent", "Learning", "Certification", "Opportunities"].map((word, i) => (
+            {["Courses", "Training", "Certification", "Coaches"].map((word, i) => (
               <span key={word} className="inline-flex items-center gap-x-1.5">
                 {i > 0 && <span aria-hidden="true" className="h-[3px] w-[3px] rounded-full" style={{ background: LOGO_ACCENT }} />}
                 {word}

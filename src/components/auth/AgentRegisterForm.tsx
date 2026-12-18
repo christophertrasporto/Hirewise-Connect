@@ -19,7 +19,7 @@ export function AgentRegisterForm({ terms, continuation, join }: { terms: TermsB
         <ArrowLeft className="h-4 w-4" /> Choose a different account type
       </Link>
       <h1 className="mt-6 text-[2rem] font-bold leading-tight">{join ? `Join ${join.agencyName} on Hirewise Connect` : "Apply as talent"}</h1>
-      <p className="mt-2 text-[15px] text-ink-500">{join ? `Create your talent account; you join ${join.agencyName} as soon as it exists and take one of their Agent Seats. Already have a talent account? Sign in first and open this link again.` : "Create your account first. You will complete your full profile, résumé, video, and voice sample from your dashboard."}</p>
+      <p className="mt-2 text-[15px] text-ink-500">{join ? `Create your talent account; you join ${join.agencyName} as soon as it exists and take one of their Agent Seats. Already have a talent account? Sign in first and open this link again.` : "Create your account first. You will complete your profile and, if you like, add a video introduction from your dashboard."}</p>
 
       <form action={action} className="mt-8 space-y-6" noValidate>
         <div className="grid gap-4 sm:grid-cols-2">

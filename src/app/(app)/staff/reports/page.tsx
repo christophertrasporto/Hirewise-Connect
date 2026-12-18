@@ -58,7 +58,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
           {revenue.placements.length === 0 ? <EmptyState title="No active placements with a rate snapshot" /> : (
             <table className="w-full text-left text-[14px]">
               <thead className="text-[12px] uppercase tracking-[0.12em] text-ink-400"><tr><th className="pb-2 font-semibold">Client</th><th className="pb-2 font-semibold">Talent</th><th className="pb-2 font-semibold">Rate</th><th className="pb-2 font-semibold">Monthly</th><th className="pb-2 font-semibold">Since</th></tr></thead>
-              <tbody className="divide-y divide-ink-100">{revenue.placements.map((r) => <tr key={r.placementId}><td className="py-2 text-ink-800">{r.client}</td><td className="py-2"><Link href={`/staff/placements/${r.placementId}`} className="font-semibold text-brand-600">{r.agent}</Link> <span className="text-ink-400">· {r.position}</span></td><td className="py-2 text-ink-700">{r.rateLabel}</td><td className="py-2 font-semibold text-ink-900">{r.monthlyBillingLabel}</td><td className="py-2 text-ink-500">{fmtDate(r.activatedAt)}</td></tr>)}</tbody>
+              <tbody className="divide-y divide-ink-100">{revenue.placements.map((r) => <tr key={r.placementId}><td className="py-2 text-ink-800">{r.client}</td><td className="py-2"><span className="font-semibold text-ink-900">{r.agent}</span> <span className="text-ink-400">· {r.position}</span></td><td className="py-2 text-ink-700">{r.rateLabel}</td><td className="py-2 font-semibold text-ink-900">{r.monthlyBillingLabel}</td><td className="py-2 text-ink-500">{fmtDate(r.activatedAt)}</td></tr>)}</tbody>
             </table>
           )}
         </Card>

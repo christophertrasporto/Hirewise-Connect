@@ -11,7 +11,7 @@ const tabs = [
   { href: "/profile/skills", label: "Skills" },
   { href: "/profile/experience", label: "Experience" },
   { href: "/profile/resume", label: "Résumé (optional)" },
-  { href: "/profile/media", label: "Video & voice (optional)" },
+  { href: "/profile/media", label: "Video intro (optional)" },
 ];
 
 export function ProfileTabs() {

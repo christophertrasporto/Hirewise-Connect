@@ -259,7 +259,7 @@ export async function reviewMediaAction(_prev: ActionResult, fd: FormData): Prom
   try {
     const actor = await requireActor();
     await reviewMedia(prisma, actor, mediaDecisionSchema.parse({ type: formString(fd, "type"), id: formString(fd, "id"), decision: formString(fd, "decision"), feedback: formString(fd, "feedback") }));
-    revalidatePath("/staff/media");
+    revalidatePath("/staff/client-documents");
     revalidatePath("/staff/talent", "layout");
     revalidatePath("/dashboard");
     return { ok: true };

@@ -21,7 +21,7 @@ export function FlowSection() {
               From training to deployment, <span className="font-serif font-normal italic text-brand-600">one managed path.</span>
             </>
           }
-          description="Ten steps. Three parties. Hirewise stays in the middle of every commercial decision, so clients get certainty and talent gets a structured route from learning to employment."
+          description="Seven steps. Three parties. Talent learns and gets certified, clients shortlist, and Hirewise sets up every interview."
         />
 
         <div className="mt-8 flex flex-wrap gap-2">
@@ -38,7 +38,7 @@ export function FlowSection() {
           })}
         </div>
 
-        <ol className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <ol className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {flow.map((f, i) => {
             const o = owner[f.who];
             return (

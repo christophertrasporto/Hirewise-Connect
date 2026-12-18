@@ -3,7 +3,6 @@ import { testDb, resetDb } from "../setup/db";
 import { searchCandidates, getCandidateForClient, recommendedForClient } from "@/server/services/search.service";
 import { addToShortlist, removeFromShortlist, setShortlistNote, getOwnShortlist, compareShortlisted, getShortlistForStaff, shortlistActivityForStaff } from "@/server/services/shortlist.service";
 import { reviewMedia, listMediaReviewQueue, mediaDownloadUrl } from "@/server/services/media.service";
-import { reviewClientSafeDocument } from "@/server/services/client-safe-document.service";
 import { addNote, listNotesForStaff, listNotesForSubject } from "@/server/services/note.service";
 import { makeActor } from "@/server/auth/actor";
 import { ForbiddenError, NotFoundError } from "@/server/policies/authorize";
@@ -197,11 +196,9 @@ describe("media review (Section 5.3)", () => {
     expect(await db.auditLog.count({ where: { action: "VIDEO_APPROVED", entityId: ids.videoSubmitted } })).toBe(1);
     await runWorkerOnce(db);
     expect(await db.notification.count({ where: { userId: ids.agentUser, type: "MEDIA_APPROVED" } })).toBe(1);
-    // Phase 5: newly approved media waits for the client-safe check before clients can see it.
-    expect((await getCandidateForClient(db, clientA(), ids.approved)).candidate.videos).toEqual([]);
+    // Intro videos need no client-safe review: an approved video is cleared for clients at once.
     const row = await db.clientSafeDocument.findFirstOrThrow({ where: { sourceType: "VIDEO", sourceId: ids.videoSubmitted } });
-    expect(row.status).toBe("NEEDS_MANUAL_REVIEW");
-    await reviewClientSafeDocument(db, makeActor("RECRUITER", { userId: "rec_1" }), { id: row.id, decision: "APPROVE" });
+    expect(row.status).toBe("APPROVED_FOR_CLIENT");
     const c = await getCandidateForClient(db, clientA(), ids.approved);
     expect(c.candidate.videos.map((v) => v.id)).toEqual([ids.videoSubmitted]);
     await expect(mediaDownloadUrl(db, clientA(), { type: "VIDEO", id: ids.videoApproved })).rejects.toThrow(NotFoundError);

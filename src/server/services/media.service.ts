@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { clientMayOpenMedia } from "@/server/services/client-safe-document.service";
+import { clientMayOpenMedia, ensureMediaRow } from "@/server/services/client-safe-document.service";
 import type { PrismaClient } from "@/server/db/types";
 import type { Actor } from "@/server/auth/actor";
 import { authorize, ForbiddenError, NotFoundError } from "@/server/policies/authorize";
@@ -50,6 +50,7 @@ function keyPrefix(agentProfileId: string, kind: UploadKind) {
 export async function createUploadUrl(actor: Actor, input: z.infer<typeof uploadRequestSchema>) {
   const profileId = ownProfileId(actor);
   rateLimit(`upload:${actor.userId}`, 30, 60 * 60_000);
+  if (input.kind === "RECORDING") throw new UploadRejectedError(VOICE_SAMPLES_OFF);
   const rule = UPLOAD_RULES[input.kind];
   const ext = (rule.mimes as Record<string, string>)[input.contentType];
   if (!ext) throw new UploadRejectedError(`Unsupported file type for ${input.kind.toLowerCase()}: ${input.contentType}`);
@@ -82,19 +83,21 @@ export async function confirmPhotoUpload(db: PrismaClient, actor: Actor, key: st
 export async function confirmVideoUpload(db: PrismaClient, actor: Actor, key: string, durationSec: number | null) {
   const profileId = await assertOwnedUploadedKey(actor, "VIDEO", key);
   await db.$transaction(async (tx) => {
+    // No media review: the intro is published on upload and cleared for clients in the same step.
     const v = await mediaRepository.createVideo(tx, { agentProfileId: profileId, storageKey: key, durationSec });
-    await audit(tx, { actor, action: "VIDEO_SUBMITTED", entityType: "Video", entityId: v.id, newValue: { status: "SUBMITTED" } });
+    await audit(tx, { actor, action: "VIDEO_APPROVED", entityType: "Video", entityId: v.id, newValue: { status: "APPROVED" }, reason: "Published on upload; intro videos need no review." });
+    await ensureMediaRow(tx, { agentProfileId: profileId, type: "VIDEO", id: v.id, storageKey: key });
+    await recomputeVerification(tx, profileId, actor);
   });
 }
 
 export const recordingKindSchema = z.enum(["INTRODUCTION", "COLD_CALL", "CUSTOMER_SERVICE", "SALES", "CUSTOM_CAMPAIGN"]);
 
-export async function confirmRecordingUpload(db: PrismaClient, actor: Actor, key: string, kind: z.infer<typeof recordingKindSchema>, title: string, durationSec: number | null) {
-  const profileId = await assertOwnedUploadedKey(actor, "RECORDING", key);
-  await db.$transaction(async (tx) => {
-    const r = await mediaRepository.createRecording(tx, { agentProfileId: profileId, kind, title: title.trim().slice(0, 120) || kind, storageKey: key, durationSec });
-    await audit(tx, { actor, action: "RECORDING_SUBMITTED", entityType: "Recording", entityId: r.id, newValue: { status: "SUBMITTED", kind } });
-  });
+/** Intros are video only: new voice samples are refused. Earlier recordings stay as they are. */
+export const VOICE_SAMPLES_OFF = "Voice samples are no longer accepted. Add a video introduction instead.";
+
+export async function confirmRecordingUpload(_db: PrismaClient, _actor: Actor, _key: string, _kind: z.infer<typeof recordingKindSchema>, _title: string, _durationSec: number | null): Promise<never> {
+  throw new UploadRejectedError(VOICE_SAMPLES_OFF);
 }
 
 /**

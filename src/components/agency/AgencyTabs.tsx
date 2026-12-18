@@ -8,12 +8,11 @@ const TABS = [
   { seg: "", label: "Overview" },
   { seg: "team", label: "My team" },
   { seg: "training", label: "Training" },
-  { seg: "opportunities", label: "Opportunities" },
   { seg: "reports", label: "Reports" },
   { seg: "settings", label: "Settings" },
 ];
 
-/** The six Agency Owner portal sections. */
+/** The five Agency Owner portal sections. */
 export function AgencyTabs() {
   const pathname = usePathname();
   const rest = pathname.startsWith("/agency") ? pathname.slice("/agency".length).replace(/^\//, "") : "";

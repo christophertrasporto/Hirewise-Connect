@@ -48,7 +48,7 @@ export async function reviewClientSafeDocumentAction(_prev: ActionResult, fd: Fo
   try {
     const actor = await requireActor();
     await reviewClientSafeDocument(prisma, actor, { id: formString(fd, "id"), decision: formString(fd, "decision") as "APPROVE" | "REJECT" | "REGENERATE", note: formString(fd, "note") });
-    revalidatePath("/staff/media");
+    revalidatePath("/staff/client-documents");
     revalidatePath("/staff/talent", "layout");
     return { ok: true };
   } catch (e) {

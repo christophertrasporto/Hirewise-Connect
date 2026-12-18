@@ -66,7 +66,7 @@ describe("dark theme stylesheet", () => {
     expect(committed).toBe(generateDarkThemeCss(join(root, "src")));
   });
 
-  it("covers hover and focus states and turns filled controls brand blue", () => {
+  it("covers hover and focus states and turns filled controls brand green", () => {
     const css = readFileSync(join(root, "src", "app", "dark-theme.css"), "utf8");
     expect(css).toContain(":hover");
     expect(css).toMatch(/button\.bg-ink-900/);

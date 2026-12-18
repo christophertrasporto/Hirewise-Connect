@@ -29,6 +29,8 @@ const cardSelect = {
   updatedAt: true,
   publishedAt: true,
   featuredRank: true,
+  isRequired: true,
+  displayOrder: true,
   hideEnrolledCount: true,
   /** Only to tell a partner course apart (the views carry a flag and the go path, never this address). */
   externalUrl: true,

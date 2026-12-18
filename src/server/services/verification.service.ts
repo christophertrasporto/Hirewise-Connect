@@ -26,8 +26,8 @@ export const DEFAULT_REQUIREMENTS: Record<Level, Rules> = {
   PROFILE_VERIFIED: { profileApproved: true },
   SKILLS_ASSESSED: { profileApproved: true, minAssessmentLabelRank: 1 },
   HIREWISE_CERTIFIED: { profileApproved: true, minApprovedCertifications: 1 },
-  INTERVIEW_READY: { profileApproved: true, minApprovedCertifications: 1, videoApproved: true, minApprovedRecordings: 1 },
-  DEPLOYMENT_READY: { profileApproved: true, minApprovedCertifications: 1, videoApproved: true, minApprovedRecordings: 1, minAssessmentLabelRank: 3, publishedBillingRate: true },
+  INTERVIEW_READY: { profileApproved: true, minApprovedCertifications: 1, videoApproved: true },
+  DEPLOYMENT_READY: { profileApproved: true, minApprovedCertifications: 1, videoApproved: true, minAssessmentLabelRank: 3, publishedBillingRate: true },
 };
 
 type Facts = { profileApproved: boolean; videoApproved: boolean; approvedRecordings: number; approvedCertifications: number; bestAssessmentRank: number; publishedBillingRate: boolean };
@@ -35,7 +35,7 @@ type Facts = { profileApproved: boolean; videoApproved: boolean; approvedRecordi
 export function satisfies(rules: Rules, f: Facts): boolean {
   if (rules.profileApproved && !f.profileApproved) return false;
   if (rules.videoApproved && !f.videoApproved) return false;
-  if ((rules.minApprovedRecordings ?? 0) > f.approvedRecordings) return false;
+  // Voice samples are no longer accepted, so a saved "recordings" minimum is ignored rather than blocking every agent.
   if ((rules.minApprovedCertifications ?? 0) > f.approvedCertifications) return false;
   if ((rules.minAssessmentLabelRank ?? 0) > f.bestAssessmentRank) return false;
   if (rules.publishedBillingRate && !f.publishedBillingRate) return false;
