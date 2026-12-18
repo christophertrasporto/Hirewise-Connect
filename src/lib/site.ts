@@ -1,15 +1,14 @@
 export const site = {
   name: "Hirewise Connect",
   company: "Hirewise Virtual Assistance Services",
-  tagline: "Hire verified virtual assistants, not résumés.",
+  tagline: "Courses for virtual assistants, taught by coaches who do the work.",
   email: "hello@hirewise.example",
 };
 
 export const nav = [
-  { href: "/for-clients", label: "For clients" },
-  { href: "/for-talent", label: "For talent" },
-  { href: "/academy", label: "Academy" },
-  { href: "/how-it-works", label: "How it works" },
+  { href: "/academy", label: "Courses" },
+  { href: "/#agencies", label: "For agencies" },
+  { href: "/for-talent", label: "For freelancers" },
   { href: "/about", label: "About" },
 ];
 
@@ -17,10 +16,10 @@ export const footerNav: { heading: string; links: { href: string; label: string 
   {
     heading: "Platform",
     links: [
+      { href: "/academy", label: "Courses" },
+      { href: "/#agencies", label: "For agencies" },
+      { href: "/for-talent", label: "For freelancers" },
       { href: "/for-clients", label: "For clients" },
-      { href: "/for-talent", label: "For talent" },
-      { href: "/academy", label: "VA Academy" },
-      { href: "/how-it-works", label: "How it works" },
     ],
   },
   {
@@ -47,14 +46,11 @@ export const footerNav: { heading: string; links: { href: string; label: string 
 export const flow = [
   { step: "Learn", who: "talent", text: "Agents complete courses in the Hirewise VA Academy." },
   { step: "Certify", who: "talent", text: "Hirewise coaches assess and certify with structured scores." },
-  { step: "Showcase", who: "talent", text: "Certifications, videos, and recordings appear on the Connect profile." },
+  { step: "Showcase", who: "talent", text: "Certifications and a video introduction appear on the Connect profile." },
   { step: "Discover", who: "client", text: "Clients search qualified talent with evidence-based filters." },
   { step: "Shortlist", who: "client", text: "Clients save, compare, and annotate candidates." },
-  { step: "Interview", who: "hirewise", text: "Hirewise Sales coordinates every interview." },
+  { step: "Interview", who: "hirewise", text: "Clients ask Hirewise for an interview, and the Hirewise team sets it up." },
   { step: "Select", who: "client", text: "The client chooses their preferred talent." },
-  { step: "Contract", who: "hirewise", text: "Hirewise finalises the commercial agreement." },
-  { step: "Pay", who: "client", text: "The client pays the required deposit." },
-  { step: "Deploy", who: "hirewise", text: "Hirewise deploys and manages the agent." },
 ] as const;
 
 export const verificationLadder = [
@@ -62,7 +58,7 @@ export const verificationLadder = [
   { level: "Profile Verified", detail: "Identity, résumé, and experience reviewed by Hirewise." },
   { level: "Skills Assessed", detail: "Structured coach assessment on record." },
   { level: "Hirewise Certified", detail: "At least one Academy certification approved." },
-  { level: "Interview Ready", detail: "Approved video, voice sample, and published rate." },
+  { level: "Interview Ready", detail: "Video introduction on the profile." },
   { level: "Deployment Ready", detail: "All requirements met. Can be placed immediately." },
 ];
 

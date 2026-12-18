@@ -229,10 +229,6 @@
 /* Page backgrounds, one per area. See docs/walkthrough-platform-theme.md. */
 @utility bg-app {
   background-color: var(--app-base);
-  background-image:
-    radial-gradient(70% 340px at 50% -60px, var(--glow-brand), transparent 72%),
-    radial-gradient(38% 280px at 100% 0%, var(--glow-gold), transparent 72%);
-  background-repeat: no-repeat;
 }
 @utility bg-staff {
   background-color: var(--staff-base);

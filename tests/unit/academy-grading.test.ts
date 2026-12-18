@@ -78,6 +78,12 @@ describe("verification ladder (Section 5.6)", () => {
     expect(computeLevel(DEFAULT_REQUIREMENTS, facts({ bestAssessmentRank: 3, approvedCertifications: 1, videoApproved: true, approvedRecordings: 1, publishedBillingRate: true }))).toBe("DEPLOYMENT_READY");
   });
 
+  it("no longer needs a voice sample, even where a saved rule still asks for one", () => {
+    expect(computeLevel(DEFAULT_REQUIREMENTS, facts({ bestAssessmentRank: 2, approvedCertifications: 1, videoApproved: true }))).toBe("INTERVIEW_READY");
+    const saved = { ...DEFAULT_REQUIREMENTS, INTERVIEW_READY: { ...DEFAULT_REQUIREMENTS.INTERVIEW_READY, minApprovedRecordings: 1 } };
+    expect(computeLevel(saved, facts({ bestAssessmentRank: 2, approvedCertifications: 1, videoApproved: true }))).toBe("INTERVIEW_READY");
+  });
+
   it("honours admin-edited rules", () => {
     const relaxed = { ...DEFAULT_REQUIREMENTS, HIREWISE_CERTIFIED: { profileApproved: true, minApprovedCertifications: 1 }, SKILLS_ASSESSED: { profileApproved: true } };
     expect(computeLevel(relaxed, facts({ approvedCertifications: 1 }))).toBe("HIREWISE_CERTIFIED");

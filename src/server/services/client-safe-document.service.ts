@@ -47,9 +47,10 @@ async function createIfMissing(db: Db, d: Parameters<typeof clientSafeDocumentRe
   return { doc, created: true };
 }
 
-/** Approved video or recording: always a reviewer's call (decision 4). */
+/** Approved video or recording. Intro videos are cleared for clients on upload (no media review); voice samples still wait for a reviewer. */
 export async function ensureMediaRow(db: Db, d: { agentProfileId: string; type: "VIDEO" | "RECORDING"; id: string; storageKey: string }) {
-  return createIfMissing(db, { agentProfileId: d.agentProfileId, type: d.type === "VIDEO" ? "VIDEO_INTRO" : "VOICE_INTRO", sourceType: d.type, sourceId: d.id, originalStorageKey: d.storageKey, status: "NEEDS_MANUAL_REVIEW", autoNote: d.type === "VIDEO" ? "Video content cannot be scanned automatically." : "Audio content cannot be scanned automatically." });
+  if (d.type === "VIDEO") return createIfMissing(db, { agentProfileId: d.agentProfileId, type: "VIDEO_INTRO", sourceType: "VIDEO", sourceId: d.id, originalStorageKey: d.storageKey, status: "APPROVED_FOR_CLIENT", autoNote: "Cleared on upload: intro videos need no review." });
+  return createIfMissing(db, { agentProfileId: d.agentProfileId, type: "VOICE_INTRO", sourceType: "RECORDING", sourceId: d.id, originalStorageKey: d.storageKey, status: "NEEDS_MANUAL_REVIEW", autoNote: "Audio content cannot be scanned automatically." });
 }
 
 export async function ensurePortfolioRow(db: Db, d: { agentProfileId: string; id: string; storageKey: string | null; url: string | null; title: string; description: string | null }) {

@@ -79,6 +79,12 @@ describe("sortCatalog", () => {
     expect(order("price-high")).toEqual(["A", "B", "C"]);
   });
 
+  it("puts required courses first in their display order on the recommended sort only", () => {
+    const withPath = [...rows, row("Cold Calling", { startOrder: 2, priceCents: 49900 }), row("Freelancer Foundation", { startOrder: 1 })];
+    expect(sortCatalog(withPath, "popular").map((r) => r.title)).toEqual(["Freelancer Foundation", "Cold Calling", "C", "B", "A"]);
+    expect(sortCatalog(withPath, "newest").map((r) => r.title).slice(0, 3)).toEqual(["A", "C", "B"]);
+  });
+
   it("does not change the input", () => {
     const before = rows.map((r) => r.title);
     sortCatalog(rows, "price-high");

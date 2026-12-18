@@ -124,7 +124,7 @@ export async function launchReadiness(db: PrismaClient, actor: Actor): Promise<{
   const retention = await getSetting(db, "retentionDays");
   add({ key: "retention", label: "Retention period confirmed (Q18)", status: retention === 730 ? "warn" : "pass", detail: retention === 730 ? "Still the default of 730 days; confirm with counsel for PH Data Privacy Act and GDPR." : `${retention} days.`, href: "/staff/settings" });
   const policy = await db.depositPolicy.findFirst({ where: { isDefault: true, isActive: true } });
-  add({ key: "depositPolicy", label: "Default deposit policy", status: policy ? "pass" : "fail", detail: policy ? `${policy.name}.` : "No active default policy; approvals will fail.", href: "/staff/commercial/policies" });
+  add({ key: "depositPolicy", label: "Default deposit policy", status: policy ? "pass" : "fail", detail: policy ? `${policy.name}.` : "No active default policy; approvals will fail.", href: "/staff/settings" });
   const labels = await db.assessmentResultLabel.count({ where: { isActive: true } });
   const templates = await db.certificationTemplate.count({ where: { isActive: true } });
   add({ key: "academy", label: "Academy labels and certification templates", status: labels > 0 && templates > 0 ? "pass" : "warn", detail: `${labels} result label(s), ${templates} template(s).`, href: "/staff/academy/settings" });

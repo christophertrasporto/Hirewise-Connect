@@ -49,7 +49,7 @@ export function Logo({
         </span>
         {tagline && (
           <span className={cn("mt-1.5 flex flex-wrap items-center gap-x-1.5 text-[8.5px] font-semibold uppercase tracking-[0.16em]", muted)}>
-            {["Talent", "Learning", "Certification", "Opportunities"].map((word, i) => (
+            {["Courses", "Training", "Certification", "Coaches"].map((word, i) => (
               <span key={word} className="inline-flex items-center gap-x-1.5">
                 {i > 0 && <span aria-hidden="true" className="h-[3px] w-[3px] rounded-full" style={{ background: LOGO_ACCENT }} />}
                 {word}

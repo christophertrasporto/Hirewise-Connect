@@ -40,42 +40,20 @@ export function StaffDashboard({ role, stats, notifications }: Props) {
 
       {stats.interviews && (
         <section className="mb-6">
-          <h2 className="mb-3 text-[12px] font-semibold uppercase tracking-[0.16em] text-ink-400">Interviews and placements</h2>
-          <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
+          <h2 className="mb-3 text-[12px] font-semibold uppercase tracking-[0.16em] text-ink-400">Interviews</h2>
+          <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-5">
             <StatTile label="New requests" value={stats.interviews.newRequests} href="/staff/interviews?f=REQUESTED" />
             <StatTile label="Awaiting client" value={stats.interviews.awaitingClient} href="/staff/interviews?f=CLIENT_CONFIRMATION" />
             <StatTile label="Awaiting candidates" value={stats.interviews.awaitingCandidates} href="/staff/interviews?f=CANDIDATE_CONFIRMATION" />
             <StatTile label="Upcoming (7d)" value={stats.interviews.upcoming7d} href="/staff/interviews?f=SCHEDULED" />
             <StatTile label="Awaiting decision" value={stats.interviews.awaitingDecision} href="/staff/interviews?f=CLIENT_DECISION_PENDING" />
-            <StatTile label="Selected" value={stats.placements?.selected ?? 0} href="/staff/placements" hint="Placements awaiting terms" />
           </div>
-          {stats.placements && (
-            <div className="mt-3 grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
-              <StatTile label="Awaiting agreement" value={stats.placements.awaitingAgreement} href="/staff/placements?status=AWAITING_AGREEMENT" />
-              <StatTile label="Awaiting deposit" value={stats.placements.awaitingDeposit} href="/staff/placements?status=AWAITING_DEPOSIT" />
-              <StatTile label="Deployment prep" value={stats.placements.deploymentPrep} href="/staff/placements?status=DEPLOYMENT_PREP" />
-              <StatTile label="Active placements" value={stats.placements.active} href="/staff/placements?status=ACTIVE" />
-              <StatTile label="Rate approvals" value={stats.placements.pendingRates} href="/staff/commercial" />
-              <StatTile label="Open invoices" value={stats.placements.openInvoices} href="/staff/commercial/invoices?status=ISSUED" />
-            </div>
-          )}
           <div className="mt-3 grid gap-3 sm:grid-cols-3">
             <StatTile label="Open requirements" value={stats.requirementsOpen} hint="Client hiring requirements" />
             <StatTile label="Held messages" value={stats.heldMessages} href="/staff/compliance" hint="Awaiting release or block" />
             <StatTile label="Open flags" value={stats.openFlags} href="/staff/compliance" />
             <StatTile label="Bypass cases" value={stats.bypassOpen} href="/staff/compliance/bypass" hint="Reported, under review, or sanctioned" />
-            <StatTile label="Submissions to review" value={stats.submissionsPending} href="/staff/opportunities" hint="Agency and direct submissions" />
-            <StatTile label="Docs awaiting client clearance" value={stats.documentsWaiting} href="/staff/media" />
-          </div>
-        </section>
-      )}
-
-      {stats.visibility.media && (
-        <section className="mb-6">
-          <h2 className="mb-3 text-[12px] font-semibold uppercase tracking-[0.16em] text-ink-400">Media review</h2>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <StatTile label="Videos awaiting approval" value={stats.media.videosPending} href="/staff/media" />
-            <StatTile label="Recordings awaiting approval" value={stats.media.recordingsPending} href="/staff/media" />
+            <StatTile label="Docs awaiting client clearance" value={stats.documentsWaiting} href="/staff/client-documents" />
           </div>
         </section>
       )}

@@ -40,9 +40,10 @@ const agent = () => makeActor("AGENT", { userId: "agent_u1", agentProfileId });
 const other = () => makeActor("AGENT", { userId: "agent_u2", agentProfileId: otherProfileId });
 
 describe("upload rules", () => {
-  it("rejects wrong MIME and oversize files before issuing a URL", async () => {
+  it("rejects wrong MIME and oversize files before issuing a URL, and no longer takes voice samples", async () => {
     await expect(createUploadUrl(agent(), { kind: "RESUME", contentType: "image/gif", sizeBytes: 100 })).rejects.toThrow(UploadRejectedError);
-    await expect(createUploadUrl(agent(), { kind: "RECORDING", contentType: "audio/mpeg", sizeBytes: 26 * 1024 * 1024 })).rejects.toThrow(/too large/i);
+    await expect(createUploadUrl(agent(), { kind: "VIDEO", contentType: "video/mp4", sizeBytes: 201 * 1024 * 1024 })).rejects.toThrow(/too large/i);
+    await expect(createUploadUrl(agent(), { kind: "RECORDING", contentType: "audio/mpeg", sizeBytes: 100 })).rejects.toThrow(/no longer accepted/i);
   });
 
   it("only agents get upload URLs", async () => {
@@ -62,30 +63,33 @@ describe("upload rules", () => {
 });
 
 describe("confirm and authorization", () => {
-  it("confirm fails until the file exists, then records a SUBMITTED video with audit", async () => {
+  it("confirm fails until the file exists, then publishes the video with no review, with audit and a client-safe row", async () => {
     const r = await createUploadUrl(agent(), { kind: "VIDEO", contentType: "video/mp4", sizeBytes: 3 });
     await expect(confirmVideoUpload(db, agent(), r.key, 90)).rejects.toThrow(UploadRejectedError);
     await getStorage().put(r.key, Buffer.from("abc"), "video/mp4");
     await confirmVideoUpload(db, agent(), r.key, 90);
     const v = await db.video.findFirstOrThrow({ where: { agentProfileId } });
-    expect(v.status).toBe("SUBMITTED");
+    expect(v.status).toBe("APPROVED");
     expect(v.isCurrent).toBe(true);
-    expect(await db.auditLog.count({ where: { action: "VIDEO_SUBMITTED", entityId: v.id } })).toBe(1);
+    expect(await db.auditLog.count({ where: { action: "VIDEO_APPROVED", entityId: v.id } })).toBe(1);
+    const row = await db.clientSafeDocument.findFirstOrThrow({ where: { sourceType: "VIDEO", sourceId: v.id } });
+    expect(row.status).toBe("APPROVED_FOR_CLIENT");
   });
 
-  it("a second video retires the earlier unapproved one", async () => {
+  it("a second video replaces the earlier one", async () => {
     const r = await createUploadUrl(agent(), { kind: "VIDEO", contentType: "video/webm", sizeBytes: 3 });
     await getStorage().put(r.key, Buffer.from("abc"), "video/webm");
     await confirmVideoUpload(db, agent(), r.key, 60);
     const all = await db.video.findMany({ where: { agentProfileId }, orderBy: { createdAt: "asc" } });
-    expect(all.map((x) => x.status)).toEqual(["RETIRED", "SUBMITTED"]);
+    expect(all.map((x) => x.status)).toEqual(["RETIRED", "APPROVED"]);
+    expect(all.map((x) => x.isCurrent)).toEqual([false, true]);
   });
 
-  it("another agent cannot confirm a key that is not under their profile", async () => {
-    const r = await createUploadUrl(agent(), { kind: "RECORDING", contentType: "audio/mpeg", sizeBytes: 3 });
-    await getStorage().put(r.key, Buffer.from("abc"), "audio/mpeg");
-    await expect(confirmRecordingUpload(db, other(), r.key, "COLD_CALL", "x", 30)).rejects.toThrow(ForbiddenError);
-    await confirmRecordingUpload(db, agent(), r.key, "COLD_CALL", "Solar sample", 30);
+  it("another agent cannot confirm a key that is not under their profile; voice samples cannot be confirmed at all", async () => {
+    const r = await createUploadUrl(agent(), { kind: "VIDEO", contentType: "video/mp4", sizeBytes: 3 });
+    await getStorage().put(r.key, Buffer.from("abc"), "video/mp4");
+    await expect(confirmVideoUpload(db, other(), r.key, 30)).rejects.toThrow(ForbiddenError);
+    await expect(confirmRecordingUpload(db, agent(), `agents/${agentProfileId}/recording/x.mp3`, "COLD_CALL", "Solar sample", 30)).rejects.toThrow(/no longer accepted/i);
   });
 
   it("résumé confirm sets the private résumé key and bumps completion", async () => {
@@ -96,17 +100,11 @@ describe("confirm and authorization", () => {
     expect(pc.resumeKey).toBe(r.key);
   });
 
-  it("download URLs: owner and staff yes, other agents and clients (unapproved) no; résumé needs private-contact permission", async () => {
-    const video = await db.video.findFirstOrThrow({ where: { agentProfileId, status: "SUBMITTED" } });
+  it("download URLs: owner, staff and clients yes for the current video, other agents no; résumé needs private-contact permission", async () => {
+    const video = await db.video.findFirstOrThrow({ where: { agentProfileId, isCurrent: true } });
     expect(await mediaDownloadUrl(db, agent(), { type: "VIDEO", id: video.id })).toMatch(/sig=/);
     expect(await mediaDownloadUrl(db, makeActor("RECRUITER"), { type: "VIDEO", id: video.id })).toMatch(/sig=/);
     await expect(mediaDownloadUrl(db, other(), { type: "VIDEO", id: video.id })).rejects.toThrow(NotFoundError);
-    await expect(mediaDownloadUrl(db, makeActor("CLIENT", { clientId: "c" }), { type: "VIDEO", id: video.id })).rejects.toThrow(NotFoundError);
-
-    await db.video.update({ where: { id: video.id }, data: { status: "APPROVED" } });
-    // Phase 5: approval alone is not enough; clients need an approved client-safe row.
-    await expect(mediaDownloadUrl(db, makeActor("CLIENT", { clientId: "c" }), { type: "VIDEO", id: video.id })).rejects.toThrow(NotFoundError);
-    await db.clientSafeDocument.create({ data: { agentProfileId, type: "VIDEO_INTRO", sourceType: "VIDEO", sourceId: video.id, originalStorageKey: video.storageKey, sanitizedStorageKey: video.storageKey, status: "APPROVED_FOR_CLIENT" } });
     expect(await mediaDownloadUrl(db, makeActor("CLIENT", { clientId: "c" }), { type: "VIDEO", id: video.id })).toMatch(/sig=/);
 
     await expect(mediaDownloadUrl(db, makeActor("SALES"), { type: "RESUME", id: agentProfileId })).rejects.toThrow(ForbiddenError);

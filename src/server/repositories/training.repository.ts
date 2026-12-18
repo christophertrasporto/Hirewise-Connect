@@ -13,7 +13,7 @@ export type CoursePurchaseRecord = Prisma.CoursePurchaseGetPayload<{ include: ty
 /** v2 phase 4: Course Seats (distinct from Agent Seats), assignments, and the agency's view of its members' credentials. */
 export const trainingRepository = {
   publishedCourses(db: Db) {
-    return db.academyCourse.findMany({ where: { status: "PUBLISHED" }, orderBy: { title: "asc" }, select: { id: true, title: true, category: true, description: true, priceCents: true, certificationTemplate: { select: { name: true } }, _count: { select: { modules: true } } } });
+    return db.academyCourse.findMany({ where: { status: "PUBLISHED" }, orderBy: [{ isRequired: "desc" }, { displayOrder: "asc" }, { title: "asc" }], select: { id: true, title: true, category: true, description: true, priceCents: true, certificationTemplate: { select: { name: true } }, _count: { select: { modules: true } } } });
   },
   course(db: Db, id: string) {
     return db.academyCourse.findUnique({ where: { id }, select: { id: true, title: true, priceCents: true, status: true, externalUrl: true, ownerCoachUserId: true, coaches: { select: { coachUserId: true } } } });

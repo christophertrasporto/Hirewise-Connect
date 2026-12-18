@@ -27,7 +27,7 @@ export default async function AgencyTrainingPage() {
   return (
     <div className="space-y-5">
       <Banner tone="info" title="Course Seats are not Agent Seats">Agent Seats are how many agents you may have. Course Seats are purchased per course and assigned to members; the enrollment, certification, and assessment they produce are sponsored by you and stop counting for platform use if the member leaves your agency.</Banner>
-      <Card title="Catalog" description="Published Hirewise courses. Buy Course Seats for paid courses; free courses can be assigned directly.">
+      <Card title="Catalog" description="Published Hirewise courses, required ones first. Every agent starts with Freelancer Foundation, then Cold Calling. Buy Course Seats for paid courses; free courses can be assigned directly.">
         {catalog.courses.length === 0 ? <EmptyState title="No published courses yet" /> : (
           <ul className="divide-y divide-ink-100">
             {catalog.courses.map((c) => (

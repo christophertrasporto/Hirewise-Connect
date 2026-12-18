@@ -18,7 +18,7 @@ type Props = {
   placements: Array<{ id: string; status: string; positionTitle: string; name: string }>;
 };
 
-export function ClientDashboard({ client, notifications, recommended, recentlyViewed, shortlistCount, openRequests, decisionsPending, upcoming, placements }: Props) {
+export function ClientDashboard({ client, notifications, recommended, recentlyViewed, shortlistCount, openRequests, decisionsPending, upcoming }: Props) {
   const pending = client.status === "PENDING_REVIEW";
   return (
     <>
@@ -32,11 +32,9 @@ export function ClientDashboard({ client, notifications, recommended, recentlyVi
       {client.status === "SUSPENDED" && <div className="mb-6"><Banner tone="danger" title="Account suspended">Contact Hirewise to resolve this.</Banner></div>}
 
       {!pending && (
-        <div className="mb-6 grid gap-3 sm:grid-cols-4">
+        <div className="mb-6 grid gap-3 sm:grid-cols-2">
           <StatTile label="Shortlisted" value={shortlistCount} href="/shortlist" />
           <StatTile label="Open interview requests" value={openRequests} href="/interviews" hint={decisionsPending ? `${decisionsPending} awaiting your decision` : undefined} />
-          <StatTile label="Selected candidates" value={placements.filter((p) => p.status !== "CANCELLED" && p.status !== "COMPLETED").length} href="/placements" />
-          <StatTile label="Active agents" value={placements.filter((p) => p.status === "ACTIVE").length} href="/placements" hint={placements.some((p) => p.status === "AWAITING_AGREEMENT" || p.status === "AWAITING_DEPOSIT") ? "Action needed on a placement" : undefined} />
         </div>
       )}
 

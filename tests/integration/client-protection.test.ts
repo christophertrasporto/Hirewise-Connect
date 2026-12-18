@@ -233,12 +233,12 @@ describe("client label and client-safe candidate views", () => {
 });
 
 describe("client-safe documents", () => {
-  it("rows are created for approved items; generated PDFs are redacted and auto-approved; media waits for a reviewer", async () => {
+  it("rows are created for approved items; generated PDFs are redacted and auto-approved; intro videos are cleared at once; other media waits for a reviewer", async () => {
     const r = await syncClientSafeDocuments(db);
     expect(r.created).toBeGreaterThanOrEqual(5);
     const rows = await db.clientSafeDocument.findMany({ where: { agentProfileId: ids.maria } });
     const byType = Object.fromEntries(rows.map((d) => [d.type, d.status]));
-    expect(byType).toMatchObject({ VIDEO_INTRO: "NEEDS_MANUAL_REVIEW", VOICE_INTRO: "NEEDS_MANUAL_REVIEW", PORTFOLIO: "NEEDS_MANUAL_REVIEW", CERTIFICATE: "APPROVED_FOR_CLIENT", PROFILE: "APPROVED_FOR_CLIENT" });
+    expect(byType).toMatchObject({ VIDEO_INTRO: "APPROVED_FOR_CLIENT", VOICE_INTRO: "NEEDS_MANUAL_REVIEW", PORTFOLIO: "NEEDS_MANUAL_REVIEW", CERTIFICATE: "APPROVED_FOR_CLIENT", PROFILE: "APPROVED_FOR_CLIENT" });
     expect((await syncClientSafeDocuments(db)).created).toBe(0); // idempotent
     const profile = rows.find((d) => d.type === "PROFILE")!;
     const pdf = readFileSync(path.join(dir, profile.sanitizedStorageKey!)).toString("latin1");
@@ -255,22 +255,23 @@ describe("client-safe documents", () => {
   });
 
   it("clients open only approved rows; the queue is reviewed with media.review; review is audited and notifies the agent", async () => {
-    await expect(mediaDownloadUrl(db, clientA(), { type: "VIDEO", id: ids.video })).rejects.toThrow(NotFoundError);
+    // Intro videos need no review, so the client sees Maria's video straight away.
+    expect(await mediaDownloadUrl(db, clientA(), { type: "VIDEO", id: ids.video })).toContain("intro.mp4");
     let view = await getCandidateForClient(db, clientA(), ids.maria);
-    expect(view.candidate.videos).toEqual([]);
+    expect(view.candidate.videos.map((v) => v.id)).toEqual([ids.video]);
     expect(view.candidate.documents.map((d) => d.type).sort()).toEqual(["CERTIFICATE", "PROFILE"]);
     const profileDoc = view.candidate.documents.find((d) => d.type === "PROFILE")!;
     expect(decodeURIComponent(await clientSafeDocumentUrl(db, clientA(), profileDoc.id))).toContain("client-safe/profile/");
 
     await expect(listClientSafeQueue(db, sales())).rejects.toThrow(ForbiddenError);
     const queue = await listClientSafeQueue(db, recruiter());
-    expect(queue.map((d) => d.type).sort()).toEqual(["PORTFOLIO", "VIDEO_INTRO", "VOICE_INTRO"]);
-    const video = queue.find((d) => d.type === "VIDEO_INTRO")!;
+    expect(queue.map((d) => d.type).sort()).toEqual(["PORTFOLIO", "VOICE_INTRO"]);
+    const voice = queue.find((d) => d.type === "VOICE_INTRO")!;
     const portfolio = queue.find((d) => d.type === "PORTFOLIO")!;
-    await expect(clientSafeDocumentUrl(db, clientA(), video.id)).rejects.toThrow(NotFoundError);
-    await expect(reviewClientSafeDocument(db, sales(), { id: video.id, decision: "APPROVE" })).rejects.toThrow(ForbiddenError);
+    await expect(clientSafeDocumentUrl(db, clientA(), voice.id)).rejects.toThrow(NotFoundError);
+    await expect(reviewClientSafeDocument(db, sales(), { id: voice.id, decision: "APPROVE" })).rejects.toThrow(ForbiddenError);
     await expect(reviewClientSafeDocument(db, recruiter(), { id: portfolio.id, decision: "REJECT" })).rejects.toThrow(/note/);
-    await reviewClientSafeDocument(db, recruiter(), { id: video.id, decision: "APPROVE" });
+    await reviewClientSafeDocument(db, recruiter(), { id: voice.id, decision: "REJECT", note: "Voice samples are no longer shown" });
     await reviewClientSafeDocument(db, recruiter(), { id: portfolio.id, decision: "REJECT", note: "Links to the agency site" });
 
     expect(await mediaDownloadUrl(db, clientA(), { type: "VIDEO", id: ids.video })).toContain("intro.mp4");
@@ -280,7 +281,7 @@ describe("client-safe documents", () => {
     expect(view.candidate.recordings).toEqual([]);
     expect(view.candidate.portfolio).toEqual([]);
     assertNoLeaks(view, "candidate view after review");
-    expect(await db.auditLog.count({ where: { action: "CLIENT_SAFE_DOCUMENT_REVIEWED", entityId: video.id } })).toBe(1);
+    expect(await db.auditLog.count({ where: { action: "CLIENT_SAFE_DOCUMENT_REVIEWED", entityId: voice.id } })).toBe(1);
     await runWorkerOnce(db);
     expect(await db.notification.count({ where: { userId: ids.mariaUser, type: "CLIENT_SAFE_DOCUMENT_REVIEWED" } })).toBe(2);
   });

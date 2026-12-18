@@ -63,7 +63,6 @@ export function RequirementForm({ level, rules }: { level: string; rules: { prof
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[13px]">
         <Checkbox name="profileApproved" defaultChecked={!!rules.profileApproved} label="Profile approved" />
         <Checkbox name="videoApproved" defaultChecked={!!rules.videoApproved} label="Approved video" />
-        <label className="flex items-center gap-1.5 text-ink-700">Recordings ≥ <Input name="minApprovedRecordings" type="number" min={0} defaultValue={rules.minApprovedRecordings ?? ""} className="h-8 w-[60px] text-[13px]" /></label>
         <label className="flex items-center gap-1.5 text-ink-700">Certifications ≥ <Input name="minApprovedCertifications" type="number" min={0} defaultValue={rules.minApprovedCertifications ?? ""} className="h-8 w-[60px] text-[13px]" /></label>
         <label className="flex items-center gap-1.5 text-ink-700">Coach result rank ≥ <Input name="minAssessmentLabelRank" type="number" min={0} defaultValue={rules.minAssessmentLabelRank ?? ""} className="h-8 w-[60px] text-[13px]" /></label>
         <Checkbox name="publishedBillingRate" defaultChecked={!!rules.publishedBillingRate} label="Published billing rate (Phase 4)" />

@@ -3,9 +3,10 @@ import type { Db } from "@/server/db/types";
 
 export const mediaRepository = {
   async createVideo(db: Db, d: { agentProfileId: string; storageKey: string; durationSec: number | null }) {
-    // A new upload supersedes any earlier unapproved intro. An approved one is retired when the new one is approved.
-    await db.video.updateMany({ where: { agentProfileId: d.agentProfileId, status: { in: ["DRAFT", "UPLOADED", "SUBMITTED", "REVISION_REQUIRED", "REJECTED"] } }, data: { status: "RETIRED", isCurrent: false } });
-    return db.video.create({ data: { agentProfileId: d.agentProfileId, kind: "INTRODUCTION", storageKey: d.storageKey, durationSec: d.durationSec ?? undefined, status: "SUBMITTED", submittedAt: new Date(), isCurrent: true } });
+    // Intro videos go live on upload (no media review): the new one is the current intro and every earlier one is retired.
+    await db.video.updateMany({ where: { agentProfileId: d.agentProfileId, status: { not: "RETIRED" } }, data: { status: "RETIRED", isCurrent: false } });
+    const now = new Date();
+    return db.video.create({ data: { agentProfileId: d.agentProfileId, kind: "INTRODUCTION", storageKey: d.storageKey, durationSec: d.durationSec ?? undefined, status: "APPROVED", submittedAt: now, reviewedAt: now, isCurrent: true } });
   },
 
   createRecording(db: Db, d: { agentProfileId: string; kind: RecordingKind; title: string; storageKey: string; durationSec: number | null }) {
