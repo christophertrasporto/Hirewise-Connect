@@ -3,7 +3,11 @@ import { Mail, Building2, GraduationCap, Clock3 } from "lucide-react";
 import { PageHero } from "@/components/marketing/PageHero";
 import { site } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Contact", description: "Talk to the Hirewise team." };
+export const metadata: Metadata = {
+  alternates: { canonical: "/contact" },
+  title: "Contact",
+  description: "Talk to the Hirewise team.",
+};
 
 const inputCls =
   "h-12 w-full rounded-xl border border-ink-200 bg-white px-4 text-[15px] placeholder:text-ink-300 hover:border-ink-300 focus:border-brand-500 focus:ring-4 focus:ring-brand-100 focus:outline-none";

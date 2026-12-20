@@ -7,6 +7,7 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Reveal } from "@/components/ui/Reveal";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/about" },
   title: "About",
   description: "Hirewise Virtual Assistance Services operates a VA agency and call center, and built Hirewise Connect to run a controlled talent ecosystem.",
 };
