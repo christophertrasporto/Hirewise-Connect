@@ -188,3 +188,7 @@ An archived course could only be brought back from Staff, Academy (a "Restore" b
 ## 2026-12-14: Unarchiving does not need a welcome video
 
 Requested by the owner, who could not reopen older courses in order to work on them. `restoreCourse` no longer asks for a welcome video; it still needs at least one published lesson, and a partner course still needs its link, partner name, and cover. Submitting and publishing are unchanged. An unarchived course without the video is live at once and is listed in the staff Academy warning, like courses that were live before the rule.
+
+## 2026-12-20: Public certified agents list
+
+Requested by the owner: a public page at `/certified-agents` with each certified agent's name, certified skills, and scores. The owner chose: everyone certified is listed automatically with a switch to hide themselves (recommended was opt-in); the professional short name ("First L."); one score per certification. The page is not offered to search engines and is not in the sitemap, so it is reached by its link. It lets anyone, including clients, see a certified person's short name, which client surfaces otherwise withhold; the owner accepted that. Agents are told on their dashboard. Open: privacy wording for the terms (counsel). Migration `20261220090000_certified_list_opt_out` adds `AgentProfile.hideFromCertifiedList` and must be applied before the code is deployed.

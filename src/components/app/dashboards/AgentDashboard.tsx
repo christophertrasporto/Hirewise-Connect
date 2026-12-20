@@ -9,6 +9,7 @@ import { OnboardingChecklist } from "@/components/onboarding/OnboardingChecklist
 import { CourseCards } from "@/components/academy/CourseCards";
 import type { myCourses } from "@/server/services/learner.service";
 import { labelFor } from "@/lib/options";
+import { CertifiedListToggle } from "@/components/profile/CertifiedListToggle";
 
 type Props = {
   profile: AgentSelfView;
@@ -17,9 +18,10 @@ type Props = {
   requests: Array<{ id: string; role: string; status: string; companyName: string | null; myStatus: string; next: { scheduledAt: Date; timezone: string } | null }>;
   placements: Array<{ id: string; status: string; positionTitle: string; companyName: string }>;
   onboarding?: OnboardingView;
+  hiddenFromCertifiedList: boolean;
 };
 
-export function AgentDashboard({ profile, completion, notifications, requests, placements, onboarding, courses }: Props & { courses: Awaited<ReturnType<typeof myCourses>> }) {
+export function AgentDashboard({ profile, completion, notifications, requests, placements, onboarding, courses, hiddenFromCertifiedList }: Props & { courses: Awaited<ReturnType<typeof myCourses>> }) {
   const next = completion.parts.find((p) => !p.done);
   const latestFeedback = [...profile.videos, ...profile.recordings].filter((m) => m.reviewFeedback && (m.status === "REVISION_REQUIRED" || m.status === "REJECTED"));
 
@@ -119,6 +121,7 @@ export function AgentDashboard({ profile, completion, notifications, requests, p
                 ))}
               </ul>
             )}
+            {profile.certifications.some((c) => c.status === "APPROVED") && <CertifiedListToggle hidden={hiddenFromCertifiedList} />}
           </Card>
         </div>
       </div>
