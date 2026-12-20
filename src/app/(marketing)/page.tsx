@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Award, BookOpen, Building2, CheckCircle2, GraduationCap, Users } from "lucide-react";
 import { Button } from "@/components/ui/Button";
@@ -8,6 +9,9 @@ import { DEFAULT_CATALOG_QUERY } from "@/lib/public-catalog";
 
 /** The course list is read on each visit (through the shared catalog cache), so new courses show without a rebuild. */
 export const dynamic = "force-dynamic";
+
+/** The home page canonical, so the vercel.app address and query-string variants count as this page. */
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 const startPath = [
   { step: "1", title: "Freelancer Foundation", text: "The first course for everyone who joins, agents trained through an agency included." },

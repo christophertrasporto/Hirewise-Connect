@@ -10,6 +10,7 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Reveal } from "@/components/ui/Reveal";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/for-talent" },
   title: "For talent",
   description: "A structured pathway from Hirewise VA Academy training to a managed client placement.",
 };

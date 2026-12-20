@@ -8,6 +8,7 @@ import { CTASection } from "@/components/marketing/CTASection";
 import { Button } from "@/components/ui/Button";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/for-clients" },
   title: "For clients",
   description: "Discover certified virtual assistants and let Hirewise handle pricing, interviews, contracts, and deployment.",
 };
