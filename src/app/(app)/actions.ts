@@ -1,5 +1,6 @@
 "use server";
 
+import { setCertifiedListVisibility } from "@/server/services/certified-list.service";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/server/db/client";
@@ -156,6 +157,17 @@ export async function confirmUploadAction(input: { kind: string; key: string; du
     }
     refreshProfile();
     revalidatePath("/staff/talent", "layout");
+    return { ok: true };
+  } catch (e) {
+    return toActionError(e);
+  }
+}
+
+export async function setCertifiedListVisibilityAction(_prev: ActionResult, fd: FormData): Promise<ActionResult> {
+  try {
+    const actor = await requireActor();
+    await setCertifiedListVisibility(prisma, actor, fd.get("hidden") === "on");
+    revalidatePath("/dashboard");
     return { ok: true };
   } catch (e) {
     return toActionError(e);

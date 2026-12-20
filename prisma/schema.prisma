@@ -643,6 +643,8 @@ model AgentProfile {
   verificationLevel    VerificationLevel  @default(PROFILE_SUBMITTED)
   /// True when an admin set the level by hand; cleared when a recompute confirms it (Section 5.6).
   verificationIsManual Boolean            @default(false)
+  /// Certified people are on the public /certified-agents list unless they switch this on.
+  hideFromCertifiedList Boolean           @default(false)
   availabilityStatus   AvailabilityStatus @default(UNAVAILABLE)
   availableFrom        DateTime?
   profileCompletion    Int                @default(0)
