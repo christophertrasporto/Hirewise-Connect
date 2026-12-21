@@ -5,14 +5,14 @@ import type { ComponentProps, ReactNode } from "react";
 type Variant = "primary" | "dark" | "outline" | "ghost" | "white";
 type Size = "sm" | "md" | "lg";
 
+/** Hirewise Academy buttons: 10px corners, flat fills, deep teal for the main action. */
 const base =
-  "inline-flex items-center justify-center gap-2 rounded-full font-semibold whitespace-nowrap transition-all duration-200 select-none disabled:opacity-60 disabled:pointer-events-none active:scale-[0.98]";
+  "inline-flex items-center justify-center gap-2 rounded-[10px] font-semibold whitespace-nowrap transition-all duration-200 select-none disabled:opacity-60 disabled:pointer-events-none active:scale-[0.98]";
 
 const variants: Record<Variant, string> = {
-  primary:
-    "bg-brand-500 text-white shadow-[0_1px_0_rgb(255_255_255/0.25)_inset,0_8px_20px_-8px_rgb(27_111_240/0.7)] hover:bg-brand-600 hover:shadow-[0_12px_28px_-8px_rgb(27_111_240/0.8)]",
-  dark: "bg-ink-900 text-white hover:bg-ink-800 shadow-soft",
-  outline: "border border-ink-200 bg-white text-ink-800 hover:border-ink-300 hover:bg-ink-50",
+  primary: "bg-brand-600 text-white hover:bg-brand-700",
+  dark: "bg-brand-700 text-white hover:bg-brand-800",
+  outline: "border border-ink-200 bg-white text-ink-900 hover:bg-ink-50",
   ghost: "text-ink-700 hover:bg-ink-100 hover:text-ink-900",
   white: "bg-white text-ink-900 hover:bg-ink-50 shadow-soft",
 };
@@ -20,7 +20,7 @@ const variants: Record<Variant, string> = {
 const sizes: Record<Size, string> = {
   sm: "h-9 px-4 text-[13px]",
   md: "h-11 px-5 text-sm",
-  lg: "h-13 px-7 text-[15px]",
+  lg: "h-12 px-6 text-[15px]",
 };
 
 type CommonProps = {

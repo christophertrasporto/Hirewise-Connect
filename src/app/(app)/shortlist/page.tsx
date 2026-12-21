@@ -23,9 +23,9 @@ export default async function ShortlistPage() {
   }
   return (
     <>
-      <PageHeader eyebrow="Shortlist" title={list.name} description="Compare up to four candidates side by side. When you are ready, request interviews and your Hirewise account manager coordinates everything (Phase 2)." actions={<>{list.candidates.length > 0 && <Link href="/interviews/new" className="inline-flex h-11 items-center gap-2 rounded-full bg-brand-500 px-5 text-[14.5px] font-semibold text-white hover:bg-brand-600"><CalendarPlus className="h-4 w-4" /> Request interviews</Link>}{list.candidates.length > 1 && <CompareSelect ids={list.candidates.map((c) => ({ id: c.id, name: c.name }))} />}</>} />
+      <PageHeader eyebrow="Shortlist" title={list.name} description="Compare up to four candidates side by side. When you are ready, request interviews and your Hirewise account manager coordinates everything (Phase 2)." actions={<>{list.candidates.length > 0 && <Link href="/interviews/new" className="inline-flex h-11 items-center gap-2 rounded-[10px] bg-brand-600 px-5 text-[14.5px] font-semibold text-white hover:bg-brand-700"><CalendarPlus className="h-4 w-4" /> Request interviews</Link>}{list.candidates.length > 1 && <CompareSelect ids={list.candidates.map((c) => ({ id: c.id, name: c.name }))} />}</>} />
       {list.candidates.length === 0 ? (
-        <EmptyState title="Your shortlist is empty" description="Browse the marketplace and shortlist candidates you want to compare." action={<Link href="/talent" className="inline-flex h-10 items-center rounded-full bg-ink-900 px-5 text-[14px] font-semibold text-white">Find talent</Link>} />
+        <EmptyState title="Your shortlist is empty" description="Browse the marketplace and shortlist candidates you want to compare." action={<Link href="/talent" className="inline-flex h-10 items-center rounded-[10px] bg-brand-600 px-5 text-[14px] font-semibold text-white">Find talent</Link>} />
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {list.candidates.map((c) => (

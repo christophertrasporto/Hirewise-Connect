@@ -16,7 +16,7 @@ export default async function CoachPage() {
 
   return (
     <>
-      <PageHeader eyebrow="Courses" title="Learners and assessments" description="Everyone enrolled in a course you coach, and the assessments you have recorded. Build courses under Courses." actions={<Link href="/courses/manage/new" className="inline-flex h-11 items-center gap-2 rounded-full bg-ink-900 px-5 text-[14.5px] font-semibold text-white hover:bg-ink-800"><Plus className="h-4 w-4" /> New course</Link>} />
+      <PageHeader eyebrow="Courses" title="Learners and assessments" description="Everyone enrolled in a course you coach, and the assessments you have recorded. Build courses under Courses." actions={<Link href="/courses/manage/new" className="inline-flex h-11 items-center gap-2 rounded-[10px] bg-brand-600 px-5 text-[14.5px] font-semibold text-white hover:bg-brand-700"><Plus className="h-4 w-4" /> New course</Link>} />
 
       <div className="mb-6 grid gap-3 sm:grid-cols-4">
         <StatTile label="Courses" value={courses.length} hint={`${courses.filter((c) => c.status === "PUBLISHED").length} published`} />
@@ -27,7 +27,7 @@ export default async function CoachPage() {
 
       <div className="grid gap-5 lg:grid-cols-[1.1fr_0.9fr]">
         <Card title="My courses">
-          {courses.length === 0 ? <EmptyState title="No courses yet" description="Create your first course, add an exam, set the price, and submit it for publishing." action={<Link href="/courses/manage/new" className="inline-flex h-10 items-center rounded-full bg-ink-900 px-4 text-[13.5px] font-semibold text-white">Create a course</Link>} /> : (
+          {courses.length === 0 ? <EmptyState title="No courses yet" description="Create your first course, add an exam, set the price, and submit it for publishing." action={<Link href="/courses/manage/new" className="inline-flex h-10 items-center rounded-[10px] bg-brand-600 px-4 text-[13.5px] font-semibold text-white">Create a course</Link>} /> : (
             <ul className="divide-y divide-ink-100">
               {courses.map((c) => (
                 <li key={c.id} className="flex items-center justify-between gap-4 py-3">

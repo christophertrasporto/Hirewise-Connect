@@ -23,7 +23,7 @@ export function SearchFilters({ filters, skills, software, hasClientTimezone, ce
           <option value="newest">Newest approved</option>
           <option value="experience">Most experience</option>
         </Select>
-        <button type="submit" className="inline-flex h-11 items-center justify-center rounded-full bg-ink-900 px-6 text-[14px] font-semibold text-white hover:bg-ink-800">Search</button>
+        <button type="submit" className="inline-flex h-11 items-center justify-center rounded-[10px] bg-brand-600 px-6 text-[14px] font-semibold text-white hover:bg-brand-700">Search</button>
       </div>
 
       <details className="group mt-4" open={hasAdvanced(filters)}>

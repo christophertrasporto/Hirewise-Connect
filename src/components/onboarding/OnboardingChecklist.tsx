@@ -31,7 +31,7 @@ export function OnboardingChecklist({ onboarding }: { onboarding: OnboardingView
         })}
       </ol>
       {next && (
-        <Link href={next.href} className="mt-4 inline-flex h-10 items-center gap-2 rounded-full bg-ink-900 px-4 text-[13.5px] font-semibold text-white hover:bg-ink-800">
+        <Link href={next.href} className="mt-4 inline-flex h-10 items-center gap-2 rounded-[10px] bg-brand-600 px-4 text-[13.5px] font-semibold text-white hover:bg-brand-700">
           Next: {next.label} <ArrowRight className="h-4 w-4" />
         </Link>
       )}

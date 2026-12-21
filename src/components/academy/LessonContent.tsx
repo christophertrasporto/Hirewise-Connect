@@ -119,12 +119,12 @@ function LessonBody({ lesson, courseId, progress, submission }: { lesson: Lesson
       {selfMarked && courseId && !done && <MarkCompleteButton lessonId={lesson.id} courseId={courseId} label={lesson.contentType === "VIDEO" ? "Mark as watched" : lesson.contentType === "TEXT" ? "Mark as read" : "Mark as done"} />}
       {(lesson.contentType === "QUIZ" || lesson.contentType === "ASSESSMENT") && lesson.body && <p className="whitespace-pre-line text-[13.5px] leading-relaxed text-ink-600">{lesson.body}</p>}
       {videoQuiz && quizHref && (
-        <Link href={quizHref} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-ink-900 px-4 text-[13.5px] font-semibold text-white hover:bg-ink-800">
+        <Link href={quizHref} className="inline-flex h-10 items-center gap-1.5 rounded-[10px] bg-brand-600 px-4 text-[13.5px] font-semibold text-white hover:bg-brand-700">
           Open the quiz <ArrowRight className="h-4 w-4" />
         </Link>
       )}
       {QUIZ_LINK_TYPES.includes(lesson.contentType) && quizHref && (
-        <Link href={quizHref} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-ink-900 px-4 text-[13.5px] font-semibold text-white hover:bg-ink-800">
+        <Link href={quizHref} className="inline-flex h-10 items-center gap-1.5 rounded-[10px] bg-brand-600 px-4 text-[13.5px] font-semibold text-white hover:bg-brand-700">
           {lesson.contentType === "ASSESSMENT" ? "Open the assessment" : "Open the quiz"} <ArrowRight className="h-4 w-4" />
         </Link>
       )}

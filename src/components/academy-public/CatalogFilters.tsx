@@ -37,7 +37,7 @@ export function CatalogFilters({ basePath, query, categories }: { basePath: stri
           <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-ink-400" aria-hidden="true" />
           <input type="search" name="q" defaultValue={query.q} maxLength={80} placeholder="Search by course, topic or coach" className={cn(control, "pl-10")} />
         </label>
-        <button type="submit" className="inline-flex h-11 items-center justify-center rounded-full bg-ink-900 px-6 text-[14px] font-semibold text-white hover:bg-ink-800">
+        <button type="submit" className="inline-flex h-11 items-center justify-center rounded-[10px] bg-brand-600 px-6 text-[14px] font-semibold text-white hover:bg-brand-700">
           Search
         </button>
       </div>

@@ -67,7 +67,7 @@ export default async function CoursePage({ params, searchParams }: { params: Pro
       {completed && <div className="mb-6"><Banner tone="success" title={`Completed ${fmtDate(enrollment!.completedAt)}`}>{enrollment!.examScore !== null ? `Best quiz score ${enrollment!.examScore}%.` : ""}{course.certification ? ` Certification: ${course.certification.name}.` : ""}</Banner></div>}
       {enrollment && !locked && !completed && course.welcomeMessage && <div className="mb-6"><Banner tone="info" title="From your coach">{course.welcomeMessage}</Banner></div>}
 
-      {enrollment && !locked && course.modules?.[0]?.lessons[0] && <div className="mb-6"><Link href={`/courses/${course.id}/lessons/${course.modules[0].lessons[0].id}`} className="inline-flex h-10 items-center gap-2 rounded-full border border-ink-200 bg-white px-4 text-[13.5px] font-semibold text-ink-800 hover:bg-ink-50">Open the lesson player</Link></div>}
+      {enrollment && !locked && course.modules?.[0]?.lessons[0] && <div className="mb-6"><Link href={`/courses/${course.id}/lessons/${course.modules[0].lessons[0].id}`} className="inline-flex h-10 items-center gap-2 rounded-[10px] border border-ink-200 bg-white px-4 text-[13.5px] font-semibold text-ink-800 hover:bg-ink-50">Open the lesson player</Link></div>}
       <div className="mb-6 max-w-2xl overflow-hidden rounded-card border border-ink-100 shadow-card">
         <CourseCover title={course.title} category={course.category} difficulty={course.difficulty} coverUrl={course.coverUrl} eager />
       </div>
@@ -104,7 +104,7 @@ export default async function CoursePage({ params, searchParams }: { params: Pro
             {!enrollment ? (
               <div className="space-y-3">
                 <p className="text-[13.5px] text-ink-600">{course.priceCents === 0 ? "This course is free." : courseOnline ? `This course costs ${course.priceLabel}. Enrol, then pay online with ${courseOnline} and the lessons unlock automatically, or pay Hirewise by bank transfer or GCash.` : `This course costs ${course.priceLabel}. Enrol now and pay Hirewise offline; the content unlocks once the payment is recorded.`}</p>
-                {onboardingLock ? <Link href={onboardingLock.href} className="inline-flex h-11 items-center gap-2 rounded-full bg-ink-900 px-5 text-[14.5px] font-semibold text-white hover:bg-ink-800"><Lock className="h-4 w-4" /> Finish onboarding to enrol</Link> : course.priceCents > 0 ? <><EnrolWithPromo courseId={course.id} priceLabel={course.priceLabel} /><div className="mt-3 border-t border-ink-100 pt-3"><AccessCodeBox courseId={course.id} /></div></> : <EnrolButton courseId={course.id} priceLabel={course.priceLabel} />}
+                {onboardingLock ? <Link href={onboardingLock.href} className="inline-flex h-11 items-center gap-2 rounded-[10px] bg-brand-600 px-5 text-[14.5px] font-semibold text-white hover:bg-brand-700"><Lock className="h-4 w-4" /> Finish onboarding to enrol</Link> : course.priceCents > 0 ? <><EnrolWithPromo courseId={course.id} priceLabel={course.priceLabel} /><div className="mt-3 border-t border-ink-100 pt-3"><AccessCodeBox courseId={course.id} /></div></> : <EnrolButton courseId={course.id} priceLabel={course.priceLabel} />}
               </div>
             ) : (
               <div className="space-y-3">

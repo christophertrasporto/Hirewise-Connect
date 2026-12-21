@@ -24,7 +24,7 @@ export function MediaProgressBar({ state, requiredPercent, questionCount, quizHr
       </div>
       {questionCount > 0 && quizHref ? (
         state.quizUnlocked ? (
-          <Link href={quizHref} className="mt-3 inline-flex h-10 items-center gap-1.5 rounded-full bg-ink-900 px-4 text-[13.5px] font-semibold text-white hover:bg-ink-800">{done ? "Review the quiz" : "Open the quiz"} <ArrowRight className="h-4 w-4" /></Link>
+          <Link href={quizHref} className="mt-3 inline-flex h-10 items-center gap-1.5 rounded-[10px] bg-brand-600 px-4 text-[13.5px] font-semibold text-white hover:bg-brand-700">{done ? "Review the quiz" : "Open the quiz"} <ArrowRight className="h-4 w-4" /></Link>
         ) : (
           <p className="mt-3 inline-flex items-center gap-1.5 text-[13px] text-ink-500"><Lock className="h-3.5 w-3.5 text-gold-500" /> The quiz ({questionCount} question{questionCount === 1 ? "" : "s"}) unlocks after you {verb === "listened" ? "listen to" : "watch"} {requiredPercent}%.</p>
         )

@@ -38,7 +38,7 @@ export default async function PartnerTeamPage({ params }: { params: Promise<{ co
       {actor.role === "CLIENT" && (
         <Card title="Talk to Hirewise about this team" description={`Written contact goes through Hirewise${team.contactAlias ? ` (${team.contactAlias})` : ""}; the team never receives your details directly.`} className="mb-6">
           <div className="flex flex-wrap items-center gap-3">
-            <form action={openEnquiryAction}><input type="hidden" name="code" value={team.code} /><button type="submit" className="inline-flex h-10 items-center rounded-full bg-brand-500 px-4 text-[13.5px] font-semibold text-white hover:bg-brand-600">Message Hirewise about this team</button></form>
+            <form action={openEnquiryAction}><input type="hidden" name="code" value={team.code} /><button type="submit" className="inline-flex h-10 items-center rounded-[10px] bg-brand-600 px-4 text-[13.5px] font-semibold text-white hover:bg-brand-700">Message Hirewise about this team</button></form>
             <ReportBypassForm relatedType="Agency" relatedId={team.code} subjectLabel={team.name} compact />
           </div>
         </Card>
