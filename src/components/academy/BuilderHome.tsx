@@ -33,7 +33,7 @@ export function BuilderHome({ actor, courses }: { actor: Actor; courses: Builder
         eyebrow="Courses"
         title={manages ? "All courses" : "My courses"}
         description="Build structured learning programs: modules, lessons of every type, quizzes, and certification, all from one place. Published courses stay editable."
-        actions={builds ? <Link href="/courses/manage/new" className="inline-flex h-10 items-center gap-1.5 rounded-full bg-ink-900 px-4 text-[13.5px] font-semibold text-white hover:bg-ink-800"><Plus className="h-4 w-4" /> New course</Link> : undefined}
+        actions={builds ? <Link href="/courses/manage/new" className="inline-flex h-10 items-center gap-1.5 rounded-[10px] bg-brand-600 px-4 text-[13.5px] font-semibold text-white hover:bg-brand-700"><Plus className="h-4 w-4" /> New course</Link> : undefined}
       />
 
       {links.length > 0 && (
@@ -55,7 +55,7 @@ export function BuilderHome({ actor, courses }: { actor: Actor; courses: Builder
         <BuilderCourseGrid courses={courses.map((c) => ({ id: c.id, title: c.title, category: c.category, description: c.description, difficulty: c.difficulty, coverUrl: c.coverUrl, status: c.status, priceLabel: c.priceLabel, moduleCount: c.modules.length, lessonCount: c.lessonCount, enrolledCount: c.enrolledCount, owner: manages ? c.ownerCoach.email : null }))} />
       ) : (
         <Card>
-          <EmptyState title="No courses yet" description="Create a course, add modules and lessons, build the quiz, and submit it for publishing." action={<Link href="/courses/manage/new" className="inline-flex h-10 items-center gap-1.5 rounded-full bg-ink-900 px-4 text-[13.5px] font-semibold text-white"><Plus className="h-4 w-4" /> New course</Link>} />
+          <EmptyState title="No courses yet" description="Create a course, add modules and lessons, build the quiz, and submit it for publishing." action={<Link href="/courses/manage/new" className="inline-flex h-10 items-center gap-1.5 rounded-[10px] bg-brand-600 px-4 text-[13.5px] font-semibold text-white"><Plus className="h-4 w-4" /> New course</Link>} />
         </Card>
       ))}
     </>

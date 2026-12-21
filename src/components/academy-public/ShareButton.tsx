@@ -43,7 +43,7 @@ export function ShareButton({ path, title, personal, className }: { path: string
 
   return (
     <div className={className}>
-      <button type="button" onClick={share} disabled={state === "busy"} className={cn("inline-flex h-10 items-center gap-2 rounded-full border border-ink-200 bg-white px-4 text-[13.5px] font-semibold text-ink-800 transition hover:border-ink-300 disabled:opacity-60")}>
+      <button type="button" onClick={share} disabled={state === "busy"} className={cn("inline-flex h-10 items-center gap-2 rounded-[10px] border border-ink-200 bg-white px-4 text-[13.5px] font-semibold text-ink-800 transition hover:border-ink-300 disabled:opacity-60")}>
         {state === "copied" ? <Check className="h-4 w-4 text-brand-600" aria-hidden="true" /> : <Share2 className="h-4 w-4" aria-hidden="true" />}
         {state === "copied" ? "Link copied" : "Share"}
       </button>

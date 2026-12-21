@@ -1,56 +1,47 @@
 import Link from "next/link";
-import { ArrowLeft, BadgeCheck, CalendarCheck, ShieldCheck } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import type { ReactNode } from "react";
 
-const points = [
-  { icon: BadgeCheck, text: "Every profile is Hirewise-verified before a client sees it." },
-  { icon: ShieldCheck, text: "Pricing, contracts, and deposits are handled by Hirewise." },
-  { icon: CalendarCheck, text: "Interviews are coordinated by your Hirewise account manager." },
-];
+/** The path every freelancer follows, shown as the Academy's numbered tiles. */
+const steps = ["Freelancer Foundation", "Cold Calling course", "Pass the exam", "Get certified"];
 
+/** Sign-in and sign-up frame in the Hirewise Academy style: flat dark-green panel on the left, the form in a white card on the right. */
 export function AuthShell({ children, aside }: { children: ReactNode; aside?: ReactNode }) {
   return (
-    <div className="grid min-h-dvh lg:grid-cols-[1.05fr_1fr]">
-      <aside className="relative hidden overflow-hidden bg-navy p-12 text-white lg:flex lg:flex-col lg:justify-between">
-        <div className="pointer-events-none absolute inset-0 grid-bg-dark [mask-image:radial-gradient(ellipse_at_top_left,black_10%,transparent_70%)]" />
-        <div className="pointer-events-none absolute -bottom-48 -left-24 h-[560px] w-[560px] animate-drift rounded-full bg-[radial-gradient(closest-side,rgb(27_111_240/0.28),transparent)]" />
-        <div className="pointer-events-none absolute -top-40 right-[-140px] h-[460px] w-[460px] animate-drift rounded-full [animation-direction:alternate-reverse] bg-[radial-gradient(closest-side,rgb(232_180_76/0.16),transparent)]" />
-
-        <div className="relative">
+    <div className="grid min-h-dvh lg:grid-cols-2">
+      <aside className="hidden bg-ink-900 p-16 text-white lg:flex lg:flex-col lg:justify-between">
+        <div>
           <Logo inverted />
         </div>
 
-        <div className="relative max-w-md">
-          <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-brand-300">Hirewise Connect</p>
-          <h2 className="mt-4 text-[2.6rem] font-bold leading-[1.05] text-white">
-            One login for clients, talent, and the Hirewise team.
-          </h2>
-          <p className="mt-4 text-[16px] leading-relaxed text-ink-300">
-            We route you to the right workspace: the talent marketplace, your candidate profile, or the Hirewise
-            operations console.
+        <div className="max-w-xl">
+          <h2 className="text-[3rem] font-bold leading-[1.1] text-white">Learn the skills. Pass the exam. Get certified.</h2>
+          <p className="mt-6 max-w-lg text-[18px] leading-relaxed text-ink-200">
+            Every freelancer starts with Freelancer Foundation, then Cold Calling, then the courses for the work they
+            want. Agencies sign in here to train their agents.
           </p>
-          <ul className="mt-8 space-y-4">
-            {points.map((p) => (
-              <li key={p.text} className="flex items-start gap-3 text-[15px] text-ink-200">
-                <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-500/15 text-brand-300 ring-1 ring-inset ring-brand-400/30">
-                  <p.icon className="h-4 w-4" />
-                </span>
-                {p.text}
-              </li>
-            ))}
-          </ul>
           {aside}
         </div>
 
-        <p className="relative text-[13px] text-ink-400">
-          Talent on Hirewise Connect is represented through Hirewise. See our{" "}
-          <Link href="/legal/terms" className="text-ink-200 underline-offset-4 hover:underline">
-            Non-Circumvention Policy
-          </Link>
-          .
-        </p>
+        <div>
+          <ol className="grid grid-cols-2 gap-3">
+            {steps.map((step, i) => (
+              <li key={step} className="flex items-center gap-3 rounded-[10px] bg-ink-800/50 px-4 py-4 text-[15px] font-medium text-ink-200">
+                <span className="font-display text-[18px] font-bold text-gold-500">{i + 1}</span>
+                {step}
+              </li>
+            ))}
+          </ol>
+          <p className="mt-6 text-[13px] text-ink-300">
+            Talent on Hirewise Connect is represented through Hirewise. See our{" "}
+            <Link href="/legal/terms" className="text-ink-200 underline-offset-4 hover:underline">
+              Non-Circumvention Policy
+            </Link>
+            .
+          </p>
+        </div>
       </aside>
 
       <div className="relative flex flex-col bg-app">
@@ -67,7 +58,9 @@ export function AuthShell({ children, aside }: { children: ReactNode; aside?: Re
           </Link>
           <ThemeToggle />
         </div>
-        <div className="flex flex-1 items-center justify-center px-5 py-10 sm:px-8">{children}</div>
+        <div className="flex flex-1 items-center justify-center px-5 py-10 sm:px-8">
+          <div className="w-full max-w-fit rounded-[14px] border border-ink-100 bg-white p-6 sm:p-8">{children}</div>
+        </div>
       </div>
     </div>
   );

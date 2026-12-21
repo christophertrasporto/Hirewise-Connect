@@ -65,15 +65,15 @@ export function AgentDashboard({ profile, completion, notifications, requests, p
           </ul>
           <div className="mt-5 flex flex-wrap gap-3">
             {next ? (
-              <Link href={next.href} className="inline-flex h-11 items-center gap-2 rounded-full bg-ink-900 px-5 text-[14.5px] font-semibold text-white hover:bg-ink-800">
+              <Link href={next.href} className="inline-flex h-11 items-center gap-2 rounded-[10px] bg-brand-600 px-5 text-[14.5px] font-semibold text-white hover:bg-brand-700">
                 Next: {next.label} <ArrowRight className="h-4 w-4" />
               </Link>
             ) : (
-              <Link href="/profile" className="inline-flex h-11 items-center gap-2 rounded-full bg-brand-500 px-5 text-[14.5px] font-semibold text-white hover:bg-brand-600">
+              <Link href="/profile" className="inline-flex h-11 items-center gap-2 rounded-[10px] bg-brand-600 px-5 text-[14.5px] font-semibold text-white hover:bg-brand-700">
                 Review and submit <ArrowRight className="h-4 w-4" />
               </Link>
             )}
-            <Link href="/profile" className="inline-flex h-11 items-center rounded-full border border-ink-200 bg-white px-5 text-[14.5px] font-semibold text-ink-800 hover:bg-ink-50">
+            <Link href="/profile" className="inline-flex h-11 items-center rounded-[10px] border border-ink-200 bg-white px-5 text-[14.5px] font-semibold text-ink-800 hover:bg-ink-50">
               Open profile
             </Link>
           </div>

@@ -7,8 +7,8 @@ export function PageHeader({ eyebrow, title, description, actions }: { eyebrow?:
   return (
     <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        {eyebrow && <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-brand-600">{eyebrow}</p>}
-        <h1 className="mt-1.5 text-[1.85rem] font-bold leading-tight">{title}</h1>
+        {eyebrow && <p className="mb-1 text-sm font-medium text-ink-500">{eyebrow}</p>}
+        <h1 className="text-[28px] font-semibold leading-tight md:text-[32px]">{title}</h1>
         {description && <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-ink-500">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
@@ -18,11 +18,11 @@ export function PageHeader({ eyebrow, title, description, actions }: { eyebrow?:
 
 export function Card({ title, description, children, className, actions }: { title?: ReactNode; description?: ReactNode; children: ReactNode; className?: string; actions?: ReactNode }) {
   return (
-    <section className={cn("rounded-3xl border border-ink-100 bg-white p-6 shadow-soft", className)}>
+    <section className={cn("rounded-3xl border border-ink-100 bg-white p-6", className)}>
       {(title || actions) && (
         <div className="mb-5 flex items-start justify-between gap-4">
           <div>
-            {title && <h2 className="text-[17px] font-bold text-ink-900">{title}</h2>}
+            {title && <h2 className="text-[17px] font-semibold text-ink-900">{title}</h2>}
             {description && <p className="mt-1 text-[13.5px] text-ink-500">{description}</p>}
           </div>
           {actions}
@@ -36,8 +36,8 @@ export function Card({ title, description, children, className, actions }: { tit
 export function StatTile({ label, value, hint, href }: { label: string; value: ReactNode; hint?: string; href?: string }) {
   const body = (
     <div className="rounded-2xl border border-ink-100 bg-white p-5 transition hover:border-ink-200 hover:shadow-soft">
-      <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-ink-400">{label}</p>
-      <p className="mt-2 font-display text-[2rem] font-extrabold leading-none text-ink-900">{value}</p>
+      <p className="text-sm font-semibold text-ink-500">{label}</p>
+      <p className="mt-2 font-display text-[2rem] font-semibold leading-none text-ink-900">{value}</p>
       {hint && <p className="mt-2 text-[12.5px] text-ink-500">{hint}</p>}
     </div>
   );

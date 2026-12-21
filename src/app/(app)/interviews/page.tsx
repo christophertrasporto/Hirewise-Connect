@@ -37,7 +37,7 @@ export default async function InterviewsPage() {
   const rows = await listRequestsForClient(prisma, actor);
   return (
     <>
-      <PageHeader eyebrow="Interviews" title="Interview requests" description="Every request moves through Hirewise: review, time proposal, candidate confirmation, scheduling, then your decision." actions={<Link href="/interviews/new" className="inline-flex h-11 items-center gap-2 rounded-full bg-ink-900 px-5 text-[14.5px] font-semibold text-white hover:bg-ink-800"><CalendarPlus className="h-4 w-4" /> Request interviews</Link>} />
+      <PageHeader eyebrow="Interviews" title="Interview requests" description="Every request moves through Hirewise: review, time proposal, candidate confirmation, scheduling, then your decision." actions={<Link href="/interviews/new" className="inline-flex h-11 items-center gap-2 rounded-[10px] bg-brand-600 px-5 text-[14.5px] font-semibold text-white hover:bg-brand-700"><CalendarPlus className="h-4 w-4" /> Request interviews</Link>} />
       <Card>
         {rows.length === 0 ? <EmptyState title="No interview requests yet" description="Shortlist candidates, then request interviews." /> : (
           <ul className="divide-y divide-ink-100">

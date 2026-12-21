@@ -104,13 +104,13 @@ export function Recorder({ kind, extra, onDone, maxSeconds = kind === "VIDEO" ? 
       {kind === "VIDEO" && <video ref={videoRef} playsInline controls={phase === "review"} className={cn("mt-3 w-full rounded-xl bg-black", phase === "idle" && "hidden")} />}
       {kind === "RECORDING" && blob && phase === "review" && <audio controls src={URL.createObjectURL(blob)} className="mt-3 w-full" />}
       <div className="mt-3 flex flex-wrap gap-2">
-        {phase === "idle" && <button type="button" onClick={prepare} className="inline-flex h-10 items-center gap-2 rounded-full bg-ink-900 px-4 text-[13.5px] font-semibold text-white">{kind === "VIDEO" ? <Video className="h-4 w-4" /> : <Mic className="h-4 w-4" />} Enable {kind === "VIDEO" ? "camera" : "microphone"}</button>}
+        {phase === "idle" && <button type="button" onClick={prepare} className="inline-flex h-10 items-center gap-2 rounded-[10px] bg-brand-600 px-4 text-[13.5px] font-semibold text-white">{kind === "VIDEO" ? <Video className="h-4 w-4" /> : <Mic className="h-4 w-4" />} Enable {kind === "VIDEO" ? "camera" : "microphone"}</button>}
         {phase === "ready" && <button type="button" onClick={start} className="inline-flex h-10 items-center gap-2 rounded-full bg-red-600 px-4 text-[13.5px] font-semibold text-white">● Start recording</button>}
-        {phase === "recording" && <button type="button" onClick={stop} className="inline-flex h-10 items-center gap-2 rounded-full bg-ink-900 px-4 text-[13.5px] font-semibold text-white"><Square className="h-4 w-4" /> Stop</button>}
+        {phase === "recording" && <button type="button" onClick={stop} className="inline-flex h-10 items-center gap-2 rounded-[10px] bg-brand-600 px-4 text-[13.5px] font-semibold text-white"><Square className="h-4 w-4" /> Stop</button>}
         {phase === "review" && (
           <>
-            <button type="button" onClick={upload} className="inline-flex h-10 items-center gap-2 rounded-full bg-brand-500 px-4 text-[13.5px] font-semibold text-white"><UploadCloud className="h-4 w-4" /> Use this recording</button>
-            <button type="button" onClick={() => { setBlob(null); setSeconds(0); setPhase("idle"); }} className="inline-flex h-10 items-center gap-2 rounded-full border border-ink-200 bg-white px-4 text-[13.5px] font-semibold text-ink-800"><RotateCcw className="h-4 w-4" /> Record again</button>
+            <button type="button" onClick={upload} className="inline-flex h-10 items-center gap-2 rounded-[10px] bg-brand-600 px-4 text-[13.5px] font-semibold text-white"><UploadCloud className="h-4 w-4" /> Use this recording</button>
+            <button type="button" onClick={() => { setBlob(null); setSeconds(0); setPhase("idle"); }} className="inline-flex h-10 items-center gap-2 rounded-[10px] border border-ink-200 bg-white px-4 text-[13.5px] font-semibold text-ink-800"><RotateCcw className="h-4 w-4" /> Record again</button>
           </>
         )}
         {phase === "uploading" && <span className="inline-flex items-center gap-2 text-[13.5px] text-ink-600"><Loader2 className="h-4 w-4 animate-spin" /> Uploading…</span>}

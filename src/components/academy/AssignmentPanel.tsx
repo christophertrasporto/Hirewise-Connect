@@ -74,7 +74,7 @@ export function AssignmentPanel(p: Props) {
             {s.url && <a href={s.url} target="_blank" rel="noopener noreferrer" className="break-all font-semibold text-brand-600">{s.url}</a>}
             {s.hasFile && <a href={`/api/academy/submissions/${s.id}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 font-semibold text-brand-600"><FileText className="h-3.5 w-3.5" /> {s.fileName ?? "Your file"}</a>}
           </div>
-          {s.status === "RETURNED" && !resubmit && <button type="button" onClick={() => setResubmit(true)} className="mt-3 inline-flex h-10 items-center rounded-full bg-ink-900 px-4 text-[13.5px] font-semibold text-white hover:bg-ink-800">Submit a new version</button>}
+          {s.status === "RETURNED" && !resubmit && <button type="button" onClick={() => setResubmit(true)} className="mt-3 inline-flex h-10 items-center rounded-[10px] bg-brand-600 px-4 text-[13.5px] font-semibold text-white hover:bg-brand-700">Submit a new version</button>}
         </div>
       )}
 

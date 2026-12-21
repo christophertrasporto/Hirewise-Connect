@@ -48,7 +48,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
         description="Invite staff, set roles and extra permissions, suspend or reinstate, open incidents, anonymise on request, or broadcast."
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            <Link href="/staff/users/access" className="inline-flex h-10 items-center gap-1.5 rounded-full border border-ink-200 bg-white px-4 text-[13.5px] font-semibold text-ink-700 hover:border-brand-300 hover:text-brand-700"><KeyRound className="h-4 w-4" /> What each role can do</Link>
+            <Link href="/staff/users/access" className="inline-flex h-10 items-center gap-1.5 rounded-[10px] border border-ink-200 bg-white px-4 text-[13.5px] font-semibold text-ink-700 hover:border-brand-300 hover:text-brand-700"><KeyRound className="h-4 w-4" /> What each role can do</Link>
             <form method="get" className="flex gap-2"><Input name="q" defaultValue={sp.q ?? ""} placeholder="Search by email" className="h-10 w-[220px] text-[13.5px]" /><button type="submit" className="h-10 rounded-full bg-ink-900 px-4 text-[13.5px] font-semibold text-white">Search</button></form>
           </div>
         }

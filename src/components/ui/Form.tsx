@@ -59,13 +59,13 @@ export function Checkbox({ label, className, ...props }: ComponentProps<"input">
 export function SubmitButton({ children, pendingText, variant = "dark", className, ...props }: ComponentProps<"button"> & { pendingText?: string; variant?: "dark" | "primary" | "outline" | "danger" }) {
   const { pending } = useFormStatus();
   const styles = {
-    dark: "bg-ink-900 text-white hover:bg-ink-800 shadow-soft",
-    primary: "bg-brand-500 text-white hover:bg-brand-600 shadow-soft",
-    outline: "border border-ink-200 bg-white text-ink-800 hover:bg-ink-50",
+    dark: "bg-brand-600 text-white hover:bg-brand-700",
+    primary: "bg-brand-600 text-white hover:bg-brand-700",
+    outline: "border border-ink-200 bg-white text-ink-900 hover:bg-ink-50",
     danger: "bg-red-600 text-white hover:bg-red-700",
   }[variant];
   return (
-    <button type="submit" disabled={pending || props.disabled} {...props} className={cn("inline-flex h-11 items-center justify-center gap-2 rounded-full px-5 text-[14.5px] font-semibold transition disabled:opacity-60", styles, className)}>
+    <button type="submit" disabled={pending || props.disabled} {...props} className={cn("inline-flex h-11 items-center justify-center gap-2 rounded-[10px] px-5 text-[14.5px] font-semibold transition disabled:opacity-60", styles, className)}>
       {pending ? (
         <>
           <Loader2 className="h-4 w-4 animate-spin" /> {pendingText ?? "Working…"}

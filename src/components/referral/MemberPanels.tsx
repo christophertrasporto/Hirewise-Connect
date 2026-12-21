@@ -21,7 +21,7 @@ export function ReferralLinkCard({ link, code }: { link: string; code: string })
   return (
     <div className="flex flex-col gap-2 sm:flex-row">
       <input readOnly value={link} onFocus={(e) => e.currentTarget.select()} aria-label="Your referral link" className="h-11 min-w-0 flex-1 rounded-xl border border-ink-200 bg-ink-50 px-3.5 font-mono text-[13.5px] text-ink-800" />
-      <button type="button" onClick={() => void copy()} className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-ink-900 px-5 text-[14px] font-semibold text-white transition hover:bg-brand-600">
+      <button type="button" onClick={() => void copy()} className="inline-flex h-11 items-center justify-center gap-2 rounded-[10px] bg-brand-600 px-5 text-[14px] font-semibold text-white transition hover:bg-brand-700">
         {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />} {copied ? "Copied" : "Copy link"}
       </button>
       <span className="sr-only" role="status">{copied ? `Link copied. Your code is ${code}.` : ""}</span>

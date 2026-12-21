@@ -82,7 +82,7 @@ export function PurchaseForm({ courseId, priceLabel, free, methods, allowPromo }
                 spellCheck={false}
                 className="h-10 uppercase"
               />
-              <button type="button" onClick={check} disabled={checking || !code.trim()} className="inline-flex h-10 shrink-0 items-center rounded-full border border-ink-200 bg-white px-4 text-[13.5px] font-semibold text-ink-800 hover:bg-ink-50 disabled:opacity-60">
+              <button type="button" onClick={check} disabled={checking || !code.trim()} className="inline-flex h-10 shrink-0 items-center rounded-[10px] border border-ink-200 bg-white px-4 text-[13.5px] font-semibold text-ink-800 hover:bg-ink-50 disabled:opacity-60">
                 {checking ? "Checking…" : "Apply"}
               </button>
             </div>

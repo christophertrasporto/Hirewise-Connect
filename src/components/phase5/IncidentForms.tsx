@@ -39,8 +39,8 @@ export function IncidentActions({ incidentId, status, subjectUserId, subjectStat
           <input type="hidden" name="incidentId" value={incidentId} />
           <Textarea name="resolution" rows={2} placeholder="Resolution note (required)" className="min-h-0 text-[13.5px]" required />
           <div className="flex gap-2">
-            <button type="submit" name="op" value="RESOLVED" className="inline-flex h-10 items-center rounded-full bg-brand-500 px-4 text-[13.5px] font-semibold text-white">Resolve</button>
-            <button type="submit" name="op" value="DISMISSED" className="inline-flex h-10 items-center rounded-full border border-ink-200 bg-white px-4 text-[13.5px] font-semibold text-ink-800">Dismiss</button>
+            <button type="submit" name="op" value="RESOLVED" className="inline-flex h-10 items-center rounded-[10px] bg-brand-600 px-4 text-[13.5px] font-semibold text-white">Resolve</button>
+            <button type="submit" name="op" value="DISMISSED" className="inline-flex h-10 items-center rounded-[10px] border border-ink-200 bg-white px-4 text-[13.5px] font-semibold text-ink-800">Dismiss</button>
           </div>
         </form>
       )}

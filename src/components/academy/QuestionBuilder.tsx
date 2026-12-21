@@ -191,7 +191,7 @@ export function QuestionBuilder({ courseId, lessonId, questions, lessons }: { co
     <div className="space-y-4">
       <p className="text-[13.5px] text-ink-500">{questions.length} question{questions.length === 1 ? "" : "s"} · {published} published · {questions.filter((q) => q.state === "PUBLISHED").reduce((s, q) => s + q.points, 0)} points</p>
       <ol className="divide-y divide-ink-100">{questions.map((q, i) => <QuestionRow key={q.id} courseId={courseId} lessonId={lessonId} q={q} index={i} count={questions.length} />)}</ol>
-      {adding ? <QuestionForm courseId={courseId} lessonId={lessonId} lessons={lessons} onDone={questions.length ? () => setAdding(false) : undefined} /> : <button type="button" onClick={() => setAdding(true)} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-ink-900 px-4 text-[13.5px] font-semibold text-white hover:bg-ink-800"><Plus className="h-4 w-4" /> Add question</button>}
+      {adding ? <QuestionForm courseId={courseId} lessonId={lessonId} lessons={lessons} onDone={questions.length ? () => setAdding(false) : undefined} /> : <button type="button" onClick={() => setAdding(true)} className="inline-flex h-10 items-center gap-1.5 rounded-[10px] bg-brand-600 px-4 text-[13.5px] font-semibold text-white hover:bg-brand-700"><Plus className="h-4 w-4" /> Add question</button>}
     </div>
   );
 }

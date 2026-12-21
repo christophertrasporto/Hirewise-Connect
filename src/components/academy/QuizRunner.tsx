@@ -45,8 +45,8 @@ export function QuizRunner({ attemptId, questions, expiresAt, courseId, lessonId
           {r.courseCompleted ? "That completes the course. Any certification linked to it is being processed." : r.passed ? `Course progress: ${r.coursePercent}%.` : r.attemptsLeft === null ? "You can retake this quiz." : r.attemptsLeft > 0 ? `${r.attemptsLeft} attempt${r.attemptsLeft === 1 ? "" : "s"} left.` : "No attempts left. Ask your coach about a retake."}
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
-          <a href={`/courses/attempt/${attemptId}`} className="inline-flex h-11 items-center rounded-full border border-ink-200 bg-white px-5 text-[14.5px] font-semibold text-ink-700 hover:bg-ink-50">Review answers</a>
-          <a href={`/courses/${courseId}/quiz/${lessonId}`} className="inline-flex h-11 items-center rounded-full bg-ink-900 px-6 text-[14.5px] font-semibold text-white hover:bg-ink-800">Back to the lesson</a>
+          <a href={`/courses/attempt/${attemptId}`} className="inline-flex h-11 items-center rounded-[10px] border border-ink-200 bg-white px-5 text-[14.5px] font-semibold text-ink-700 hover:bg-ink-50">Review answers</a>
+          <a href={`/courses/${courseId}/quiz/${lessonId}`} className="inline-flex h-11 items-center rounded-[10px] bg-brand-600 px-6 text-[14.5px] font-semibold text-white hover:bg-brand-700">Back to the lesson</a>
         </div>
       </div>
     );

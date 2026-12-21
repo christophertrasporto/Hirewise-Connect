@@ -490,7 +490,7 @@ export function CurriculumEditor({ courseId, modules }: { courseId: string; modu
       {addingModule ? (
         <div className="rounded-2xl border border-brand-100 bg-brand-50/40 p-4"><ModuleForm courseId={courseId} onDone={modules.length ? () => setAddingModule(false) : undefined} /></div>
       ) : (
-        <button type="button" onClick={() => setAddingModule(true)} className="inline-flex h-10 items-center gap-1.5 rounded-full border border-ink-200 bg-white px-4 text-[13.5px] font-semibold text-ink-700 hover:border-brand-300 hover:text-brand-700"><Plus className="h-4 w-4" /> Add module</button>
+        <button type="button" onClick={() => setAddingModule(true)} className="inline-flex h-10 items-center gap-1.5 rounded-[10px] border border-ink-200 bg-white px-4 text-[13.5px] font-semibold text-ink-700 hover:border-brand-300 hover:text-brand-700"><Plus className="h-4 w-4" /> Add module</button>
       )}
     </div>
   );

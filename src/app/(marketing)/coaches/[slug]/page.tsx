@@ -85,7 +85,7 @@ export default async function CoachPage({ params }: Props) {
               <ul className="mt-5 flex flex-wrap gap-3">
                 {p.links.map((l) => (
                   <li key={l.url}>
-                    <a href={l.url} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex h-10 items-center gap-1.5 rounded-full border border-ink-200 bg-white px-4 text-[13.5px] font-semibold text-ink-800 hover:border-ink-300">
+                    <a href={l.url} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex h-10 items-center gap-1.5 rounded-[10px] border border-ink-200 bg-white px-4 text-[13.5px] font-semibold text-ink-800 hover:border-ink-300">
                       {l.label} <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                     </a>
                   </li>

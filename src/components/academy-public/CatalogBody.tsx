@@ -60,7 +60,7 @@ export function CatalogBody({ basePath, query, data, categories, fixedCategory }
               <>
                 <h3 className="mt-4 text-[18px] font-bold text-ink-900">No courses match those filters</h3>
                 <p className="mx-auto mt-2 max-w-md text-[14.5px] text-ink-500">Try a different word, a broader price range, or clear the filters to see everything.</p>
-                <Link href={fixedCategory ? basePath : catalogHref("/academy", {})} className="mt-5 inline-flex h-11 items-center rounded-full bg-ink-900 px-6 text-[14px] font-semibold text-white hover:bg-ink-800">
+                <Link href={fixedCategory ? basePath : catalogHref("/academy", {})} className="mt-5 inline-flex h-11 items-center rounded-[10px] bg-brand-600 px-6 text-[14px] font-semibold text-white hover:bg-brand-700">
                   Clear filters
                 </Link>
               </>
@@ -68,7 +68,7 @@ export function CatalogBody({ basePath, query, data, categories, fixedCategory }
               <>
                 <h3 className="mt-4 text-[18px] font-bold text-ink-900">Courses are on the way</h3>
                 <p className="mx-auto mt-2 max-w-md text-[14.5px] text-ink-500">Our coaches are publishing their first courses. Check back soon, or create a talent account to be ready when they land.</p>
-                <Link href="/register?as=talent" className="mt-5 inline-flex h-11 items-center rounded-full bg-ink-900 px-6 text-[14px] font-semibold text-white hover:bg-ink-800">
+                <Link href="/register?as=talent" className="mt-5 inline-flex h-11 items-center rounded-[10px] bg-brand-600 px-6 text-[14px] font-semibold text-white hover:bg-brand-700">
                   Create a talent account
                 </Link>
               </>

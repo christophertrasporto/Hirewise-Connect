@@ -10,7 +10,7 @@ export function CompareSelect({ ids }: { ids: Array<{ id: string; name: string }
   const [chosen, setChosen] = useState<string[]>(ids.slice(0, Math.min(4, ids.length)).map((i) => i.id));
   return (
     <details className="relative">
-      <summary className="inline-flex h-11 cursor-pointer list-none items-center gap-2 rounded-full bg-ink-900 px-5 text-[14.5px] font-semibold text-white hover:bg-ink-800 [&::-webkit-details-marker]:hidden">
+      <summary className="inline-flex h-11 cursor-pointer list-none items-center gap-2 rounded-[10px] bg-brand-600 px-5 text-[14.5px] font-semibold text-white hover:bg-brand-700 [&::-webkit-details-marker]:hidden">
         <Columns3 className="h-4 w-4" /> Compare ({chosen.length})
       </summary>
       <div className="absolute right-0 z-20 mt-2 w-72 rounded-2xl border border-ink-100 bg-white p-4 shadow-lift">

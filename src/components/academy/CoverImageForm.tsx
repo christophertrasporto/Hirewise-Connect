@@ -62,7 +62,7 @@ export function CoverImageForm({ courseId, title, category, difficulty, coverUrl
           <ImagePlus className="h-4 w-4" /> {preview ? "Replace image" : "Upload image"}
           <input ref={input} type="file" accept={Object.keys(COVER_MIMES).join(",")} className="sr-only" disabled={busy} onChange={(e) => e.target.files?.[0] && void upload(e.target.files[0])} />
         </label>
-        {preview && <button type="button" onClick={() => void remove()} disabled={busy} className="inline-flex h-10 items-center gap-2 rounded-full border border-ink-200 bg-white px-4 text-[13.5px] font-semibold text-ink-700 hover:bg-ink-50 disabled:opacity-60"><Trash2 className="h-4 w-4" /> Remove</button>}
+        {preview && <button type="button" onClick={() => void remove()} disabled={busy} className="inline-flex h-10 items-center gap-2 rounded-[10px] border border-ink-200 bg-white px-4 text-[13.5px] font-semibold text-ink-700 hover:bg-ink-50 disabled:opacity-60"><Trash2 className="h-4 w-4" /> Remove</button>}
         {phase.kind === "uploading" && <span className="text-[13px] text-ink-500" role="status">Uploading… {phase.progress}%</span>}
       </div>
       {phase.kind === "error" && <FormAlert>{phase.message}</FormAlert>}

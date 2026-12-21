@@ -18,8 +18,8 @@ export function LoginForm({ flash }: { flash?: { error?: string; verified?: bool
 
   return (
     <div className="w-full max-w-[420px]">
-      <div className="mb-8">
-        <h1 className="text-[2rem] font-bold leading-tight">Welcome back</h1>
+      <div className="mb-6">
+        <h1 className="text-[26px] font-semibold leading-tight">Welcome back</h1>
         <p className="mt-2 text-[15px] text-ink-500">Sign in to your Hirewise Connect account.</p>
       </div>
 
@@ -27,9 +27,9 @@ export function LoginForm({ flash }: { flash?: { error?: string; verified?: bool
       {flash?.verified && <div className="mb-5"><FormAlert tone="success">Email verified. Sign in to continue.</FormAlert></div>}
       {flash?.reset && <div className="mb-5"><FormAlert tone="success">Password updated. Sign in with your new password.</FormAlert></div>}
 
-      <div className="mb-6 grid grid-cols-2 rounded-full bg-ink-100 p-1 text-[13.5px] font-semibold" role="tablist">
+      <div className="mb-6 grid grid-cols-2 rounded-[10px] bg-ink-100 p-1 text-[13.5px] font-semibold" role="tablist">
         {(["password", "magic"] as const).map((m) => (
-          <button key={m} type="button" role="tab" aria-selected={mode === m} onClick={() => setMode(m)} className={cn("h-9 rounded-full transition-all", mode === m ? "bg-white text-ink-900 shadow-soft" : "text-ink-500 hover:text-ink-800")}>
+          <button key={m} type="button" role="tab" aria-selected={mode === m} onClick={() => setMode(m)} className={cn("h-9 rounded-[8px] transition-all", mode === m ? "bg-white text-ink-900 shadow-soft" : "text-ink-500 hover:text-ink-800")}>
             {m === "password" ? "Password" : "Magic link"}
           </button>
         ))}

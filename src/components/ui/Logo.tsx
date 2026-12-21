@@ -4,33 +4,38 @@ import { cn } from "@/lib/cn";
 /** Logo accent teal, matching the Hirewise Academy green. (public/brand/hirewise-connect-logo-blue.png, used in emails, is still the blue artwork.) */
 export const LOGO_ACCENT = "#1a9e8c";
 
+/** Hirewise Academy amber and sidebar green, so the two apps share one badge. */
+const BADGE_FILL = "#F2B544";
+const BADGE_INK = "#0F2E2B";
+
 /**
- * The "H" mark: two stems with a blue growth arrow sweeping up through the crossbar.
- * Stems use currentColor so the same mark works on light (ink) and dark (white) surfaces.
+ * The "H" mark on the amber badge used by the Hirewise Academy: two stems with a growth arrow
+ * sweeping up through the crossbar, in dark green. It reads the same on light and dark surfaces.
  */
 export function LogoMark({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 48 48" aria-hidden="true" className={cn("h-9 w-9", className)} fill="none">
+    <svg viewBox="0 0 32 32" aria-hidden="true" className={cn("h-8 w-8", className)} fill="none">
+      <rect width="32" height="32" rx="8" fill={BADGE_FILL} />
       {/* left stem */}
-      <rect x="6" y="15" width="8.5" height="27" rx="1.2" fill="currentColor" />
+      <rect x="8" y="12.5" width="4.4" height="13" rx="0.8" fill={BADGE_INK} />
       {/* right stem */}
-      <rect x="31" y="6" width="8.5" height="36" rx="1.2" fill="currentColor" />
+      <rect x="19.6" y="7" width="4.4" height="18.5" rx="0.8" fill={BADGE_INK} />
       {/* arrow sweeping from the foot of the left stem up through the crossbar */}
-      <path d="M10.25 42 C 10.25 30, 17 24.5, 29 19.5" stroke={LOGO_ACCENT} strokeWidth="7.2" strokeLinecap="round" />
-      <path d="M26.5 10.5 L44 6 L39.5 23.5 Z" fill={LOGO_ACCENT} />
+      <path d="M10.2 25.5 C 10.2 19.5, 13.5 16.6, 19.2 14.4" stroke={BADGE_INK} strokeWidth="3.4" strokeLinecap="round" />
+      <path d="M17.4 9.8 L26.4 7.2 L24 16.2 Z" fill={BADGE_INK} />
     </svg>
   );
 }
 
 /**
- * Full lock-up: mark, "HirewiseConnect.com", and the tagline from the brand artwork.
- * `inverted` is for dark surfaces. `tagline={false}` drops the strapline where space is tight.
+ * Lock-up in the Hirewise Academy style: amber badge and "Hirewise Connect" in the display face.
+ * `inverted` is for dark surfaces. `tagline` adds the strapline from the brand artwork where there is room.
  */
 export function Logo({
   className,
   inverted = false,
   href = "/",
-  tagline = true,
+  tagline = false,
 }: {
   className?: string;
   inverted?: boolean;
@@ -41,12 +46,9 @@ export function Logo({
   const muted = inverted ? "text-ink-300" : "text-ink-400";
   return (
     <Link href={href} className={cn("group inline-flex items-center gap-2.5", className)} aria-label="Hirewise Connect home">
-      <LogoMark className={cn("shrink-0 transition-transform duration-300 group-hover:-translate-y-0.5", ink)} />
+      <LogoMark className="shrink-0 transition-transform duration-300 group-hover:-translate-y-0.5" />
       <span className="flex flex-col leading-none">
-        <span className={cn("font-display text-[18px] font-extrabold tracking-tight", ink)}>
-          Hirewise<span style={{ color: LOGO_ACCENT }}>Connect</span>
-          <span className={cn("font-semibold", muted)}>.com</span>
-        </span>
+        <span className={cn("font-display text-[17px] font-bold tracking-[-0.01em] whitespace-nowrap", ink)}>Hirewise Connect</span>
         {tagline && (
           <span className={cn("mt-1.5 flex flex-wrap items-center gap-x-1.5 text-[8.5px] font-semibold uppercase tracking-[0.16em]", muted)}>
             {["Courses", "Training", "Certification", "Coaches"].map((word, i) => (
