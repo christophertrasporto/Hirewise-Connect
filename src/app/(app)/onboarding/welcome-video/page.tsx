@@ -7,6 +7,7 @@ import { getWelcomeVideoConfig, onboardingFor } from "@/server/services/onboardi
 import { PageHeader, Card, Banner, fmtDate } from "@/components/app/ui";
 import { renderMarkdown } from "@/lib/markdown";
 import { WelcomeVideoPlayer } from "@/components/onboarding/WelcomeVideoPlayer";
+import { ReferralIntroVideo } from "@/components/onboarding/ReferralIntroVideo";
 
 export const metadata: Metadata = { title: "Welcome video" };
 
@@ -22,12 +23,18 @@ export default async function WelcomeVideoPage() {
       <Link href="/dashboard" className="mb-4 inline-flex items-center gap-1.5 text-[13.5px] font-medium text-ink-500 hover:text-ink-900"><ArrowLeft className="h-4 w-4" /> Dashboard</Link>
       <PageHeader eyebrow="Onboarding" title={cfg.title} description={onboarding.video.required ? `Required before the Academy unlocks. Watch at least ${cfg.requiredPercent}% to complete this step.` : "Optional for your account, but worth the time."} />
       {!cfg.enabled || !src ? (
-        <Card><p className="text-[14px] text-ink-500">The welcome video is not available yet. Check back soon.</p></Card>
+        <div className="space-y-5">
+          <Card><p className="text-[14px] text-ink-500">The welcome video is not available yet. Check back soon.</p></Card>
+          <ReferralIntroVideo />
+        </div>
       ) : (
         <div className="grid gap-5 lg:grid-cols-[1.4fr_0.6fr]">
-          <Card>
-            <WelcomeVideoPlayer src={src} title={cfg.title} requiredPercent={cfg.requiredPercent} initialPercent={onboarding.video.percent} initialPositionSec={onboarding.video.lastPositionSec} initialCompleted={!!done} completedAt={done} />
-          </Card>
+          <div className="space-y-5">
+            <Card>
+              <WelcomeVideoPlayer src={src} title={cfg.title} requiredPercent={cfg.requiredPercent} initialPercent={onboarding.video.percent} initialPositionSec={onboarding.video.lastPositionSec} initialCompleted={!!done} completedAt={done} />
+            </Card>
+            <ReferralIntroVideo />
+          </div>
           <div className="space-y-5">
             {cfg.instructions && <Card title="Before you start"><div className="space-y-3 text-[14px] leading-relaxed text-ink-700">{renderMarkdown(cfg.instructions)}</div></Card>}
             <Card title={done ? "Step completed" : "What happens next"}>
