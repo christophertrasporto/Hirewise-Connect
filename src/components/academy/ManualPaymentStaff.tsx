@@ -6,6 +6,7 @@ import { ImagePlus, QrCode, Trash2 } from "lucide-react";
 import { approveManualPaymentAction, rejectManualPaymentAction, requestManualQrUploadAction, saveManualQrAction } from "@/app/(app)/manual-payment-actions";
 import { idle } from "@/server/http/action-result";
 import { QR_IMAGE_MAX_BYTES, QR_IMAGE_MIMES, type ManualWallet } from "@/lib/manual-payment";
+import { QrImage } from "./QrImage";
 import { Field, FormAlert, Input, SubmitButton } from "@/components/ui/Form";
 
 /** Approve or reject one waiting payment. A payment for a course that is already open can only be closed. */
@@ -68,10 +69,9 @@ export function ManualQrForm({ wallet, label, accountName, imageUrl }: { wallet:
     <div className="space-y-3 rounded-2xl border border-ink-100 p-4">
       <p className="text-[15px] font-semibold text-ink-900">{label}</p>
       {imageUrl ? (
-        // eslint-disable-next-line @next/next/no-img-element -- a signed redirect to private storage
-        <img src={imageUrl} alt={`${label} QR code`} className="w-full max-w-[200px] rounded-xl border border-ink-100" style={{ backgroundColor: "#ffffff" }} />
+        <QrImage src={imageUrl} label={label} className="max-w-[200px]" />
       ) : (
-        <div className="flex aspect-square w-full max-w-[200px] flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-ink-200 bg-ink-50 p-4 text-center text-[12.5px] text-ink-500">
+        <div className="flex aspect-[12/13] w-full max-w-[200px] flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-ink-200 bg-ink-50 p-4 text-center text-[12.5px] text-ink-500">
           <QrCode className="h-12 w-12 text-ink-300" aria-hidden="true" />
           No QR yet. Learners do not see this option until you upload one.
         </div>

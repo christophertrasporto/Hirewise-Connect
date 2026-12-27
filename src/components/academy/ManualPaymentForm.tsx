@@ -5,6 +5,7 @@ import { submitManualPaymentAction } from "@/app/(app)/manual-payment-actions";
 import { idle } from "@/server/http/action-result";
 import { MANUAL_PAYMENT_NOTICE, type ManualWallet } from "@/lib/manual-payment";
 import { Field, FormAlert, Input, SubmitButton } from "@/components/ui/Form";
+import { QrImage } from "./QrImage";
 import { cn } from "@/lib/cn";
 
 type Wallet = { wallet: ManualWallet; label: string; accountName: string; imageUrl: string };
@@ -35,9 +36,7 @@ export function ManualPaymentForm({ enrollmentId, priceLabel, wallets, declined 
       )}
       <div className="grid gap-6 sm:grid-cols-[300px_1fr]">
         <div className="text-center">
-          {/* A signed redirect to private storage, so next/image cannot optimise it. The QR keeps a white background in dark mode, or phones cannot scan it. */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img key={w.imageUrl} src={w.imageUrl} alt={`${w.label} QR code`} className="mx-auto w-full max-w-[300px] rounded-2xl border border-ink-100" style={{ backgroundColor: "#ffffff" }} />
+          <QrImage key={w.imageUrl} src={w.imageUrl} label={w.label} className="mx-auto max-w-[300px]" />
           {w.accountName && <p className="mt-2 text-[13.5px] font-semibold text-ink-900">{w.accountName}</p>}
           <a href={w.imageUrl} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block text-[13px] font-semibold text-brand-700 hover:text-brand-800">
             Open the QR image
