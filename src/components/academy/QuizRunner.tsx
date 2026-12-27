@@ -21,7 +21,7 @@ export function StartQuizButton({ lessonId, label }: { lessonId: string; label: 
 export type RunnerQuestion = { questionId: string; type: "MULTIPLE_CHOICE" | "MULTIPLE_SELECT" | "TRUE_FALSE" | "SHORT_ANSWER"; prompt: string; points: number; choices: Array<{ id: string; text: string }> };
 
 /** Takes one attempt. Answers are posted by choice id, so shuffled choices score correctly. */
-export function QuizRunner({ attemptId, questions, expiresAt, courseId, lessonId, passingScore }: { attemptId: string; questions: RunnerQuestion[]; expiresAt: string | null; courseId: string; lessonId: string; passingScore: number }) {
+export function QuizRunner({ attemptId, questions, expiresAt, courseId, lessonId, passingScore, onSubmitted }: { attemptId: string; questions: RunnerQuestion[]; expiresAt: string | null; courseId: string; lessonId: string; passingScore: number; /** Set when the quiz sits under its lesson: the parent shows the result instead of this component. */ onSubmitted?: () => void }) {
   const [state, action] = useActionState(submitAttemptAction, idle as ActionResult<SubmitResult>);
   const [answered, setAnswered] = useState<Record<string, boolean>>({});
   const [left, setLeft] = useState<number | null>(expiresAt ? Math.max(0, Math.floor((new Date(expiresAt).getTime() - Date.now()) / 1000)) : null);
@@ -32,6 +32,11 @@ export function QuizRunner({ attemptId, questions, expiresAt, courseId, lessonId
     return () => clearInterval(t);
   }, [left === null]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  useEffect(() => {
+    if (state.ok) onSubmitted?.();
+  }, [state.ok]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (state.ok && onSubmitted) return <p className="text-[13.5px] text-ink-500">Checking your answers…</p>;
   if (state.ok && state.data) {
     const r = state.data;
     return (
@@ -60,7 +65,7 @@ export function QuizRunner({ attemptId, questions, expiresAt, courseId, lessonId
   return (
     <form action={action} className="space-y-5" noValidate>
       <input type="hidden" name="attemptId" value={attemptId} />
-      <div className="sticky top-[64px] z-20 flex items-center justify-between rounded-2xl border border-ink-100 bg-white/90 px-4 py-3 text-[13.5px] backdrop-blur">
+      <div className={cn("flex items-center justify-between rounded-2xl border border-ink-100 px-4 py-3 text-[13.5px]", (!onSubmitted || left !== null) && "sticky top-[64px] z-20 bg-white/90 backdrop-blur")}>
         <span className="font-semibold text-ink-800">{done} / {questions.length} answered</span>
         {left !== null && <span className={cn("font-mono font-semibold", left < 120 ? "text-red-600" : "text-ink-600")}>{String(mm).padStart(2, "0")}:{String(ss).padStart(2, "0")} left</span>}
       </div>
@@ -87,7 +92,7 @@ export function QuizRunner({ attemptId, questions, expiresAt, courseId, lessonId
       {state.error && <FormAlert>{state.error}</FormAlert>}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-[13px] text-ink-500">Unanswered questions score zero. You cannot change answers after submitting.</p>
-        <SubmitButton variant="primary" pendingText="Grading…" onClick={(e) => { if (done < questions.length && !window.confirm(`You have ${questions.length - done} unanswered question(s). Submit anyway?`)) e.preventDefault(); }}>Submit answers</SubmitButton>
+        <SubmitButton variant="primary" pendingText="Grading…" className="shrink-0 whitespace-nowrap" onClick={(e) => { if (done < questions.length && !window.confirm(`You have ${questions.length - done} unanswered question(s). Submit anyway?`)) e.preventDefault(); }}>Submit answers</SubmitButton>
       </div>
     </form>
   );

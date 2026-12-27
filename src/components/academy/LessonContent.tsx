@@ -6,6 +6,7 @@ import { AudioPlayer } from "@/components/academy/AudioPlayer";
 import { VideoPlayer } from "@/components/academy/VideoPlayer";
 import { YouTubePlayer } from "@/components/academy/YouTubePlayer";
 import { AssignmentPanel, type AssignmentSubmissionView } from "@/components/academy/AssignmentPanel";
+import { LessonQuiz } from "@/components/academy/LessonQuiz";
 import { MarkCompleteButton, TrackedLink } from "@/components/academy/LessonActions";
 import { youTubeId } from "@/lib/video-url";
 
@@ -18,7 +19,7 @@ export type SubmissionMap = Record<string, AssignmentSubmissionView>;
 
 const ICONS: Record<LessonContentType, typeof Video> = { VIDEO: Video, AUDIO: Headphones, LINK: Link2, DOCUMENT: FileText, TEXT: Type, QUIZ: ListChecks, ASSIGNMENT: ClipboardList, ASSESSMENT: ClipboardCheck };
 const QUESTION_TYPES: LessonContentType[] = ["QUIZ", "ASSESSMENT", "AUDIO"];
-/** Audio lessons open their quiz from the player once the required share has been heard. */
+/** Quiz lessons open on their own page; audio and video lessons show their questions under the player (LessonQuiz). */
 const QUIZ_LINK_TYPES: LessonContentType[] = ["QUIZ", "ASSESSMENT"];
 
 /** Uploaded lesson files are streamed through the app so access is re-checked on every play. */
@@ -91,15 +92,18 @@ function LessonBody({ lesson, courseId, progress, submission }: { lesson: Lesson
   const done = progress?.status === "COMPLETED";
   const initial = { percent: progress?.mediaPercent ?? 0, positionSec: progress?.lastPositionSec ?? 0, mediaCompleted: !!progress?.mediaCompletedAt, status: progress?.status ?? "NOT_STARTED" };
   const videoQuiz = lesson.contentType === "VIDEO" && (lesson.questionCount ?? 0) > 0;
+  // Same gate as `quizStateForLearner`, which decides: measurable media must be played first, other video links open at once.
+  const measured = lesson.contentType === "AUDIO" || lesson.hasFile || !!yt;
+  const quizBelow = (videoQuiz || (lesson.contentType === "AUDIO" && (lesson.questionCount ?? 0) > 0)) && (!measured || !!progress?.mediaCompletedAt);
   const selfMarked = !videoQuiz && (lesson.contentType === "TEXT" || lesson.contentType === "LINK" || lesson.contentType === "DOCUMENT" || (lesson.contentType === "VIDEO" && !lesson.hasFile && !yt));
   return (
     <div className="mt-3 space-y-3">
       {lesson.description && <p className="text-[13.5px] text-ink-500">{lesson.description}</p>}
-      {lesson.contentType === "VIDEO" && lesson.hasFile && <VideoPlayer lessonId={lesson.id} src={lessonFileUrl(lesson.id)} title={lesson.title} durationSec={lesson.durationSec} requiredPercent={lesson.requiredPercent ?? 90} initial={initial} trackable={trackable} />}
-      {lesson.contentType === "VIDEO" && !lesson.hasFile && yt && <YouTubePlayer lessonId={lesson.id} videoId={yt} title={lesson.title} durationSec={lesson.durationSec} requiredPercent={lesson.requiredPercent ?? 90} initial={initial} trackable={trackable} />}
+      {lesson.contentType === "VIDEO" && lesson.hasFile && <VideoPlayer lessonId={lesson.id} src={lessonFileUrl(lesson.id)} title={lesson.title} durationSec={lesson.durationSec} requiredPercent={lesson.requiredPercent ?? 90} initial={initial} trackable={trackable} questionCount={lesson.questionCount ?? 0} />}
+      {lesson.contentType === "VIDEO" && !lesson.hasFile && yt && <YouTubePlayer lessonId={lesson.id} videoId={yt} title={lesson.title} durationSec={lesson.durationSec} requiredPercent={lesson.requiredPercent ?? 90} initial={initial} trackable={trackable} questionCount={lesson.questionCount ?? 0} />}
       {lesson.contentType === "VIDEO" && !lesson.hasFile && !yt && embed && <div className="aspect-video overflow-hidden rounded-2xl bg-ink-900"><iframe src={embed} title={lesson.title} className="h-full w-full" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" /></div>}
       {lesson.contentType === "VIDEO" && !lesson.hasFile && !yt && !embed && lesson.url && (courseId ? <TrackedLink lessonId={lesson.id} href={lesson.url} className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-brand-600 hover:text-brand-700">Watch the video <ExternalLink className="h-4 w-4" /></TrackedLink> : <a href={lesson.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-brand-600 hover:text-brand-700">Watch the video <ExternalLink className="h-4 w-4" /></a>)}
-      {lesson.contentType === "AUDIO" && lesson.hasFile && <AudioPlayer lessonId={lesson.id} src={lessonFileUrl(lesson.id)} title={lesson.title} durationSec={lesson.durationSec} requiredPercent={lesson.requiredPercent ?? 90} questionCount={lesson.questionCount ?? 0} quizHref={quizHref} trackable={trackable} initial={initial} />}
+      {lesson.contentType === "AUDIO" && lesson.hasFile && <AudioPlayer lessonId={lesson.id} src={lessonFileUrl(lesson.id)} title={lesson.title} durationSec={lesson.durationSec} requiredPercent={lesson.requiredPercent ?? 90} questionCount={lesson.questionCount ?? 0} trackable={trackable} initial={initial} />}
       {lesson.contentType === "DOCUMENT" && lesson.hasFile && (
         courseId ? (
           <TrackedLink lessonId={lesson.id} href={lessonFileUrl(lesson.id)} className="inline-flex items-center gap-2 rounded-2xl border border-ink-200 bg-white px-4 py-3 text-[14px] font-semibold text-ink-800 hover:border-brand-300 hover:text-brand-700">
@@ -118,17 +122,13 @@ function LessonBody({ lesson, courseId, progress, submission }: { lesson: Lesson
       {lesson.contentType === "ASSIGNMENT" && !courseId && <p className="text-[12.5px] text-ink-400">Learners submit {lesson.submissionType === "TEXT" ? "a written answer" : lesson.submissionType === "URL" ? "a link" : lesson.submissionType === "DOCUMENT" ? "a file" : "a note, link, or file"} here{lesson.dueAt ? ` by ${new Date(lesson.dueAt).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" })}` : ""}.</p>}
       {selfMarked && courseId && !done && <MarkCompleteButton lessonId={lesson.id} courseId={courseId} label={lesson.contentType === "VIDEO" ? "Mark as watched" : lesson.contentType === "TEXT" ? "Mark as read" : "Mark as done"} />}
       {(lesson.contentType === "QUIZ" || lesson.contentType === "ASSESSMENT") && lesson.body && <p className="whitespace-pre-line text-[13.5px] leading-relaxed text-ink-600">{lesson.body}</p>}
-      {videoQuiz && quizHref && (
-        <Link href={quizHref} className="inline-flex h-10 items-center gap-1.5 rounded-[10px] bg-brand-600 px-4 text-[13.5px] font-semibold text-white hover:bg-brand-700">
-          Open the quiz <ArrowRight className="h-4 w-4" />
-        </Link>
-      )}
       {QUIZ_LINK_TYPES.includes(lesson.contentType) && quizHref && (
         <Link href={quizHref} className="inline-flex h-10 items-center gap-1.5 rounded-[10px] bg-brand-600 px-4 text-[13.5px] font-semibold text-white hover:bg-brand-700">
           {lesson.contentType === "ASSESSMENT" ? "Open the assessment" : "Open the quiz"} <ArrowRight className="h-4 w-4" />
         </Link>
       )}
       {lesson.contentType !== "TEXT" && lesson.contentType !== "ASSIGNMENT" && lesson.contentType !== "QUIZ" && lesson.contentType !== "ASSESSMENT" && lesson.body && <p className="whitespace-pre-line text-[13.5px] leading-relaxed text-ink-600">{lesson.body}</p>}
+      {quizBelow && courseId && <LessonQuiz lessonId={lesson.id} courseId={courseId} />}
     </div>
   );
 }

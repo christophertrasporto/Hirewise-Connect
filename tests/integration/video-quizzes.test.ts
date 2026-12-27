@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { testDb, resetDb, addWelcomeVideo } from "../setup/db";
 import { createCourse, saveModule, saveLesson, createLessonUploadUrl, submitCourseForApproval, publishCourse, enrol, getEnrollmentForAgent } from "@/server/services/academy.service";
-import { saveQuestion, startAttempt, attemptForLearner, submitAttempt, quizStateForLearner } from "@/server/services/quiz.service";
+import { saveQuestion, startAttempt, attemptForLearner, submitAttempt, quizStateForLearner, lessonQuizForLearner } from "@/server/services/quiz.service";
 import { recordMediaProgress, mediaStateForLearner, markLessonComplete } from "@/server/services/lesson-media.service";
 import { myCourses } from "@/server/services/learner.service";
 import { learnerTracking } from "@/server/services/tracking.service";
@@ -174,5 +174,54 @@ describe("questions on video lessons", () => {
     expect(row.quizzes.map((x) => x.title).sort()).toEqual(["Handling silence", "Opening a call", "Tone of voice"]);
     expect(row.quizzes.every((x) => x.passed)).toBe(true);
     expect(row.quizzes.find((x) => x.title === "Opening a call")?.attempts).toBe(2);
+  });
+});
+
+describe("the quiz under its lesson", () => {
+  const watched = (lessonId: string) => db.lessonProgress.upsert({ where: { lessonId_agentProfileId: { lessonId, agentProfileId: ids.agentProfile } }, create: { lessonId, agentProfileId: ids.agentProfile, status: "IN_PROGRESS", mediaCompletedAt: new Date() }, update: { mediaCompletedAt: new Date() } });
+  let lesson = "";
+
+  it("creates nothing before the video is watched, then opens the first attempt by itself and keeps it on reload", async () => {
+    lesson = await uploadedVideo("Closing a call", 600, 90);
+    await twoQuestions(lesson);
+    const locked = await lessonQuizForLearner(db, agent(), lesson, { start: true });
+    expect(locked).toMatchObject({ canStart: false, attempt: null });
+    expect(await db.quizAttempt.count({ where: { lessonId: lesson } })).toBe(0);
+    await watched(lesson);
+    const q = await lessonQuizForLearner(db, agent(), lesson);
+    expect(q.attempt).toMatchObject({ status: "IN_PROGRESS", result: null });
+    expect(q.attempt!.questions).toHaveLength(2);
+    expect(JSON.stringify(q)).not.toMatch(/"(correctChoiceIds|explanation|isCorrect|keywords)"/);
+    expect((await lessonQuizForLearner(db, agent(), lesson)).attempt!.id).toBe(q.attempt!.id);
+  });
+
+  it("after a fail it shows the result and opens a retake only when asked; after a pass it shows the review", async () => {
+    const first = (await lessonQuizForLearner(db, agent(), lesson)).attempt!;
+    await submitAttempt(db, agent(), first.id, answers(first, false));
+    const failed = await lessonQuizForLearner(db, agent(), lesson);
+    expect(failed).toMatchObject({ passed: false, canStart: true, attempt: { id: first.id, result: { passed: false, scorePercent: 0 } } });
+    const retake = (await lessonQuizForLearner(db, agent(), lesson, { start: true })).attempt!;
+    expect(retake.id).not.toBe(first.id);
+    expect(retake.status).toBe("IN_PROGRESS");
+    await submitAttempt(db, agent(), retake.id, answers(retake, true));
+    expect(await lessonQuizForLearner(db, agent(), lesson)).toMatchObject({ passed: true, attempt: { id: retake.id, result: { passed: true, scorePercent: 100 } } });
+    expect(await db.quizAttempt.count({ where: { lessonId: lesson } })).toBe(2);
+  });
+
+  it("a timed quiz waits for the learner to start it", async () => {
+    const timed = await uploadedVideo("Timed", 600, 90);
+    await twoQuestions(timed);
+    await db.courseLesson.update({ where: { id: timed }, data: { timeLimitMin: 5 } });
+    await watched(timed);
+    expect(await lessonQuizForLearner(db, agent(), timed)).toMatchObject({ canStart: true, timeLimitMin: 5, attempt: null });
+    expect((await lessonQuizForLearner(db, agent(), timed, { start: true })).attempt!.expiresAt).not.toBeNull();
+  });
+
+  it("only the learner who owns the course can load it", async () => {
+    await expect(lessonQuizForLearner(db, await coach(), lesson)).rejects.toThrow(ForbiddenError);
+    await expect(lessonQuizForLearner(db, admin(), lesson)).rejects.toThrow(ForbiddenError);
+    const other = await db.user.create({ data: { email: "agent2@t.example", roleId: (await db.role.findUniqueOrThrow({ where: { key: "AGENT" } })).id } });
+    const profile = await db.agentProfile.create({ data: { userId: other.id, displayName: "Agent Two", headline: "H", primaryRole: "VA", status: "APPROVED", availabilityStatus: "AVAILABLE", timezone: "Asia/Manila" } });
+    await expect(lessonQuizForLearner(db, makeActor("AGENT", { userId: other.id, agentProfileId: profile.id }), lesson)).rejects.toThrow();
   });
 });

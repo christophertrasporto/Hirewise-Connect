@@ -17,7 +17,6 @@ type Props = {
   durationSec: number | null;
   requiredPercent: number;
   questionCount: number;
-  quizHref: string | null;
   initial: MediaInitial;
   /** False for coach previews: plays without reporting progress. */
   trackable: boolean;
@@ -32,7 +31,7 @@ const clock = (s: number) => {
 
 /**
  * Audiobook player with real-listening tracking (see useMediaProgress). Custom controls: play/pause, seek bar,
- * time, volume, speed 0.75× to 2×, resume from the stored position. The quiz unlocks once the required share is heard.
+ * time, volume, speed 0.75× to 2×, resume from the stored position. The quiz opens under the player once the required share is heard.
  */
 export function AudioPlayer(p: Props) {
   const audio = useRef<HTMLAudioElement>(null);
@@ -148,7 +147,7 @@ export function AudioPlayer(p: Props) {
         </div>
       </div>
       {playError && <p className="mt-2 text-[12.5px] font-medium text-red-600">{playError}</p>}
-      {p.trackable && <MediaProgressBar state={mp.state} requiredPercent={p.requiredPercent} questionCount={p.questionCount} quizHref={p.quizHref} verb="listened" error={mp.error} />}
+      {p.trackable && <MediaProgressBar state={mp.state} requiredPercent={p.requiredPercent} questionCount={p.questionCount} verb="listened" error={mp.error} />}
     </div>
   );
 }

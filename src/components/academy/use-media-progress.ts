@@ -19,13 +19,16 @@ export function useMediaProgress(p: { lessonId: string; trackable: boolean; init
   const [error, setError] = useState<string | null>(null);
   const track = useRef({ lastTime: 0, pendingDelta: 0, lastReportAt: Date.now(), duration: p.durationSec ?? 0, seeking: false, resumed: false, position: p.initial.positionSec, rate: 1 });
   const completedRef = useRef(p.initial.mediaCompleted);
+  const inFlight = useRef(0);
 
   const report = useCallback(
     async (useBeacon = false) => {
       if (!p.trackable) return;
       const t = track.current;
       const delta = t.pendingDelta;
-      if (delta <= 0 && completedRef.current) return;
+      // The end of a file fires both "pause" and "ended". The second report has nothing to add, and sent alongside the first
+      // it would overwrite the share just credited, so an empty report never travels next to another one.
+      if (delta <= 0 && (completedRef.current || inFlight.current > 0)) return;
       const payload = JSON.stringify({ positionSec: t.position, playedDeltaSec: Math.round(delta * 100) / 100, durationSec: t.duration || undefined, elapsedMs: Date.now() - t.lastReportAt, playbackRate: t.rate });
       t.pendingDelta = 0;
       t.lastReportAt = Date.now();
@@ -34,6 +37,7 @@ export function useMediaProgress(p: { lessonId: string; trackable: boolean; init
         navigator.sendBeacon(url, new Blob([payload], { type: "text/plain" }));
         return;
       }
+      inFlight.current += 1;
       try {
         const res = await fetch(url, { method: "POST", body: payload, headers: { "Content-Type": "text/plain" }, keepalive: true });
         if (!res.ok) {
@@ -51,6 +55,8 @@ export function useMediaProgress(p: { lessonId: string; trackable: boolean; init
         completedRef.current = mediaCompleted;
       } catch {
         setError("Could not save your progress. Check your connection; your position is kept while you stay on this page.");
+      } finally {
+        inFlight.current -= 1;
       }
     },
     [p.lessonId, p.trackable, p.endpoint, router],

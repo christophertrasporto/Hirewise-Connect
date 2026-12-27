@@ -1,12 +1,11 @@
 "use client";
 
-import Link from "next/link";
-import { ArrowRight, CheckCircle2, Headphones, Lock, PlayCircle } from "lucide-react";
+import { CheckCircle2, Headphones, Lock, PlayCircle } from "lucide-react";
 import { cn } from "@/lib/cn";
 import type { MediaProgressState } from "@/components/academy/use-media-progress";
 
 /** Listened / watched share, the required mark, and the quiz gate. Shared by the audio and video players. */
-export function MediaProgressBar({ state, requiredPercent, questionCount, quizHref, verb, error, completedNote }: { state: MediaProgressState; requiredPercent: number; questionCount: number; quizHref: string | null; verb: "listened" | "watched"; error: string | null; completedNote?: string }) {
+export function MediaProgressBar({ state, requiredPercent, questionCount, verb, error, completedNote }: { state: MediaProgressState; requiredPercent: number; questionCount: number; verb: "listened" | "watched"; error: string | null; completedNote?: string }) {
   const pct = Math.min(100, state.percent);
   const done = state.status === "COMPLETED";
   const Icon = verb === "listened" ? Headphones : PlayCircle;
@@ -22,11 +21,11 @@ export function MediaProgressBar({ state, requiredPercent, questionCount, quizHr
         <div className={cn("h-full rounded-full transition-all", state.mediaCompleted ? "bg-brand-500" : "bg-gradient-to-r from-brand-400 to-brand-600")} style={{ width: `${pct}%` }} />
         {!state.mediaCompleted && <div className="relative -mt-2 h-2 border-l-2 border-ink-400/50" style={{ marginLeft: `${requiredPercent}%` }} />}
       </div>
-      {questionCount > 0 && quizHref ? (
+      {questionCount > 0 ? (
         state.quizUnlocked ? (
-          <Link href={quizHref} className="mt-3 inline-flex h-10 items-center gap-1.5 rounded-[10px] bg-brand-600 px-4 text-[13.5px] font-semibold text-white hover:bg-brand-700">{done ? "Review the quiz" : "Open the quiz"} <ArrowRight className="h-4 w-4" /></Link>
+          done ? null : <p className="mt-2 text-[12.5px] text-ink-500">Answer the quiz below to finish this lesson.</p>
         ) : (
-          <p className="mt-3 inline-flex items-center gap-1.5 text-[13px] text-ink-500"><Lock className="h-3.5 w-3.5 text-gold-500" /> The quiz ({questionCount} question{questionCount === 1 ? "" : "s"}) unlocks after you {verb === "listened" ? "listen to" : "watch"} {requiredPercent}%.</p>
+          <p className="mt-3 inline-flex items-center gap-1.5 text-[13px] text-ink-500"><Lock className="h-3.5 w-3.5 text-gold-500" /> The quiz ({questionCount} question{questionCount === 1 ? "" : "s"}) opens below after you {verb === "listened" ? "listen to" : "watch"} {requiredPercent}%.</p>
         )
       ) : (
         <p className="mt-2 text-[12.5px] text-ink-400">{done || state.mediaCompleted ? (completedNote ?? "Lesson complete.") : `Only time you actually ${verb === "listened" ? "listen" : "watch"} counts. Pause any time; we resume where you left off, on any device.`}</p>
