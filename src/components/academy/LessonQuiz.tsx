@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { CheckCircle2, Lock } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, CheckCircle2, Lock } from "lucide-react";
 import { lessonQuizAction } from "@/app/(app)/quiz-actions";
 import type { LessonQuizView } from "@/server/services/quiz.service";
 import { AttemptReview, QuizRunner } from "@/components/academy/QuizRunner";
@@ -13,7 +14,7 @@ const primary = "inline-flex h-10 items-center rounded-[10px] bg-brand-600 px-4 
  * The quiz of an audio or video lesson, shown under the player once the media has been played. The questions load when
  * the section first comes on screen, so a course page full of closed lessons asks for nothing.
  */
-export function LessonQuiz({ lessonId, courseId }: { lessonId: string; courseId: string }) {
+export function LessonQuiz({ lessonId, courseId, nextHref }: { lessonId: string; courseId: string; /** The next lesson, once it is open: offered after a pass. */ nextHref: string | null }) {
   const root = useRef<HTMLElement>(null);
   const requested = useRef(false);
   const [quiz, setQuiz] = useState<LessonQuizView | null>(null);
@@ -58,9 +59,9 @@ export function LessonQuiz({ lessonId, courseId }: { lessonId: string; courseId:
   const result = attempt?.result ?? null;
 
   return (
-    <section ref={root} aria-label="Lesson quiz" className="space-y-4 border-t border-ink-100 pt-4">
-      <h3 className="text-[15px] font-bold text-ink-900">
-        Lesson quiz{quiz ? <span className="font-normal text-ink-500"> · {quiz.questionCount} question{quiz.questionCount === 1 ? "" : "s"} · pass mark {quiz.passingScore}%{quiz.timeLimitMin ? ` · ${quiz.timeLimitMin} minutes` : ""}</span> : null}
+    <section ref={root} aria-label="Lesson quiz" className="mt-5 space-y-4 border-t border-ink-100 pt-5">
+      <h3 className="text-[16px] font-semibold text-ink-900">
+        Lesson quiz{quiz ? <span> · {quiz.questionCount} question{quiz.questionCount === 1 ? "" : "s"} · pass mark {quiz.passingScore}%{quiz.timeLimitMin ? ` · ${quiz.timeLimitMin} minutes` : ""}</span> : null}
       </h3>
       {!quiz && !error && <p className="text-[13.5px] text-ink-500">Loading questions…</p>}
       {error && (
@@ -92,10 +93,11 @@ export function LessonQuiz({ lessonId, courseId }: { lessonId: string; courseId:
             </p>
             {result.feedback && <p className="mt-1">Coach feedback: {result.feedback}</p>}
           </div>
-          <AttemptReview questions={attempt.questions.map((q) => ({ ...q, answer: q.answer ?? null }))} />
+          <AttemptReview compact questions={attempt.questions.map((q) => ({ ...q, answer: q.answer ?? null }))} />
         </>
       )}
 
+      {quiz && !open && quiz.passed && nextHref && <Link href={nextHref} className={cn(primary, "gap-1.5")}>Next lesson <ArrowRight className="h-4 w-4" /></Link>}
       {quiz && !open && (
         quiz.canStart ? (
           <div className="flex flex-wrap items-center gap-3">

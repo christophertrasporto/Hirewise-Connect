@@ -23,7 +23,7 @@ export function MediaProgressBar({ state, requiredPercent, questionCount, verb, 
       </div>
       {questionCount > 0 ? (
         state.quizUnlocked ? (
-          done ? null : <p className="mt-2 text-[12.5px] text-ink-500">Answer the quiz below to finish this lesson.</p>
+          done ? null : <p className="mt-2 text-[12.5px] text-ink-500">The quiz for this lesson is below.</p>
         ) : (
           <p className="mt-3 inline-flex items-center gap-1.5 text-[13px] text-ink-500"><Lock className="h-3.5 w-3.5 text-gold-500" /> The quiz ({questionCount} question{questionCount === 1 ? "" : "s"}) opens below after you {verb === "listened" ? "listen to" : "watch"} {requiredPercent}%.</p>
         )
