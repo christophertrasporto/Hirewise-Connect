@@ -32,7 +32,7 @@ function MethodButton({ value, variant, pendingText, className, children }: { va
  * course, or a code that makes it free, shows "Enrol for free" instead of the payment buttons. For a learner who is
  * already enrolled and unpaid the price is fixed (their code, if any, is managed beside this form), so the code box is hidden.
  */
-export function PurchaseForm({ courseId, priceLabel, free, methods, allowPromo }: { courseId: string; priceLabel: string; free: boolean; methods: { maya: boolean; paypal: boolean }; allowPromo: boolean }) {
+export function PurchaseForm({ courseId, priceLabel, free, methods, allowPromo }: { courseId: string; priceLabel: string; free: boolean; methods: { maya: boolean; paypal: boolean; qr: boolean }; allowPromo: boolean }) {
   const [state, action] = useActionState(startPurchaseAction, idle);
   const [open, setOpen] = useState(false);
   const [code, setCode] = useState("");
@@ -117,10 +117,16 @@ export function PurchaseForm({ courseId, priceLabel, free, methods, allowPromo }
               </MethodButton>
             )}
           </div>
-          <MethodButton value="OFFLINE" variant="outline" pendingText="Enrolling…" className="text-[13.5px]">
-            {methods.maya || methods.paypal ? "Pay by bank transfer or GCash instead" : `Enrol · ${price}, then pay by bank transfer or GCash`}
-          </MethodButton>
-          <p className="text-[12.5px] text-ink-500">{methods.maya || methods.paypal ? "The course unlocks as soon as your online payment is confirmed. Bank transfer and GCash unlock once Hirewise records the payment." : "Hirewise records your payment and the lessons unlock."}</p>
+          {methods.qr ? (
+            <MethodButton value="MANUAL_QR" variant={methods.maya || methods.paypal ? "outline" : "primary"} pendingText="Opening the QR code…">
+              Manual payment (GCash / Maya QR)
+            </MethodButton>
+          ) : (
+            <MethodButton value="OFFLINE" variant="outline" pendingText="Enrolling…" className="text-[13.5px]">
+              {methods.maya || methods.paypal ? "Pay by bank transfer or GCash instead" : `Enrol · ${price}, then pay by bank transfer or GCash`}
+            </MethodButton>
+          )}
+          <p className="text-[12.5px] text-ink-500">{methods.qr ? `${methods.maya || methods.paypal ? "The course unlocks as soon as your online payment is confirmed. " : ""}With the QR code you send the payment, enter the reference number, and the course unlocks once the admin approves it (normally 12 to 24 hours, up to 72 hours).` : methods.maya || methods.paypal ? "The course unlocks as soon as your online payment is confirmed. Bank transfer and GCash unlock once Hirewise records the payment." : "Hirewise records your payment and the lessons unlock."}</p>
         </div>
       )}
       {state.error && <FormAlert>{state.error}</FormAlert>}

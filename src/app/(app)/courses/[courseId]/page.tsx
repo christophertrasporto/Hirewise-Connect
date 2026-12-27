@@ -13,9 +13,11 @@ import { PayWithMayaButton } from "@/components/academy/PayWithMaya";
 import { PayWithPayPalButton } from "@/components/academy/PayWithPayPal";
 import { PartnerCoursePanel } from "@/components/academy/PartnerCoursePanel";
 import { EnrolWithPromo, PendingPromoBox } from "@/components/academy/PromoCode";
+import { ManualPaymentForm } from "@/components/academy/ManualPaymentForm";
 import { AccessCodeBox } from "@/components/academy/AccessCodeBox";
 import { mayaAvailableFor, reconcileMyCourse } from "@/server/services/maya-payment.service";
 import { paypalAvailableFor, reconcileMyPayPalPayment } from "@/server/services/paypal-payment.service";
+import { manualPaymentForLearner } from "@/server/services/manual-payment.service";
 import { LessonContent, LessonOutline, embedUrl } from "@/components/academy/LessonContent";
 
 export const metadata: Metadata = { title: "Course" };
@@ -49,6 +51,8 @@ export default async function CoursePage({ params, searchParams }: { params: Pro
   const mayaOk = locked && mayaAvailableFor({ currency: enrollment!.currency, priceCents: enrollment!.priceCents });
   const paypalOk = locked && paypalAvailableFor({ currency: enrollment!.currency, priceCents: enrollment!.priceCents });
   const onlineOk = mayaOk || paypalOk;
+  const manual = locked ? await manualPaymentForLearner(prisma, actor, enrollment!.id) : null;
+  const qrOk = !!manual && manual.wallets.length > 0;
   const onlineNames = [mayaOk && "Maya", paypalOk && "PayPal"].filter(Boolean).join(" or ");
   const courseOnline = [mayaAvailableFor({ currency: course.currency, priceCents: course.priceCents }) && "Maya", paypalAvailableFor({ currency: course.currency, priceCents: course.priceCents }) && "PayPal"].filter(Boolean).join(" or ");
   const completed = enrollment?.status === "COMPLETED";
@@ -62,8 +66,16 @@ export default async function CoursePage({ params, searchParams }: { params: Pro
 
       {onboardingLock && <div className="mb-6"><Banner tone="warn" title={onboardingLock.kind === "REVOKED" ? "Access to this course has ended" : "Locked until you finish onboarding"}>{onboardingLock.reason} <Link href={onboardingLock.href} className="font-semibold underline underline-offset-2">Watch the welcome video</Link>.</Banner></div>}
       {pay === "success" && locked && <div className="mb-6"><Banner tone="info" title="Waiting for your payment to be confirmed">This usually takes a few seconds. Refresh the page in a moment. If you were charged and the course stays locked, contact your account manager with your payment receipt.</Banner></div>}
-      {(pay === "failed" || pay === "cancelled") && locked && <div className="mb-6"><Banner tone="warn" title={pay === "failed" ? "The payment did not go through" : "You cancelled the payment"}>Nothing was charged. You can try again below or pay by bank transfer or GCash.</Banner></div>}
-      {locked && <div className="mb-6"><Banner tone="warn" title={`Payment of ${enrollment!.priceLabel} pending${enrollment!.listPriceLabel ? ` (was ${enrollment!.listPriceLabel})` : ""}`}>{onlineOk ? `Pay online with ${onlineNames} and the lessons unlock automatically, or send the fee to Hirewise by bank transfer or GCash and share the reference with your coach or account manager.` : "Send the course fee to Hirewise (bank transfer or GCash) and share the reference with your coach or account manager. The lessons unlock as soon as the payment is recorded."}<PendingPromoBox enrollmentId={enrollment!.id} promo={enrollment!.promo} />{onlineOk && <div className="mt-4 flex flex-wrap gap-6">{mayaOk && <div className="max-w-sm"><PayWithMayaButton enrollmentId={enrollment!.id} priceLabel={enrollment!.priceLabel} /></div>}{paypalOk && <div className="max-w-sm"><PayWithPayPalButton enrollmentId={enrollment!.id} priceLabel={enrollment!.priceLabel} /></div>}</div>}<div className="mt-3"><AccessCodeBox courseId={course.id} /></div></Banner></div>}
+      {(pay === "failed" || pay === "cancelled") && locked && <div className="mb-6"><Banner tone="warn" title={pay === "failed" ? "The payment did not go through" : "You cancelled the payment"}>Nothing was charged. You can try again below or choose another way to pay.</Banner></div>}
+      {locked && manual?.waiting && <div className="mb-6"><Banner tone="info" title="Your payment is waiting for approval">You sent {enrollment!.priceLabel} by {manual.waiting.walletLabel}, reference <strong className="font-mono">{manual.waiting.reference}</strong>, on {fmtDate(manual.waiting.submittedAt)}. The admin will approve it once the payment is received. This normally takes 12 to 24 hours, up to 72 hours. The lessons unlock and you get a notification as soon as it is approved.</Banner></div>}
+      {locked && !manual?.waiting && <div className="mb-6"><Banner tone="warn" title={`Payment of ${enrollment!.priceLabel} pending${enrollment!.listPriceLabel ? ` (was ${enrollment!.listPriceLabel})` : ""}`}>{qrOk ? (onlineOk ? `Pay online with ${onlineNames} and the lessons unlock automatically, or pay with the QR code below and enter your reference number.` : "Pay with the QR code below and enter your reference number. The lessons unlock once the admin approves the payment.") : onlineOk ? `Pay online with ${onlineNames} and the lessons unlock automatically, or send the fee to Hirewise by bank transfer or GCash and share the reference with your coach or account manager.` : "Send the course fee to Hirewise (bank transfer or GCash) and share the reference with your coach or account manager. The lessons unlock as soon as the payment is recorded."}<PendingPromoBox enrollmentId={enrollment!.id} promo={enrollment!.promo} />{onlineOk && <div className="mt-4 flex flex-wrap gap-6">{mayaOk && <div className="max-w-sm"><PayWithMayaButton enrollmentId={enrollment!.id} priceLabel={enrollment!.priceLabel} /></div>}{paypalOk && <div className="max-w-sm"><PayWithPayPalButton enrollmentId={enrollment!.id} priceLabel={enrollment!.priceLabel} /></div>}</div>}<div className="mt-3"><AccessCodeBox courseId={course.id} /></div></Banner></div>}
+      {qrOk && !manual!.waiting && (
+        <div className="mb-6 max-w-3xl">
+          <Card title="Manual payment (GCash / Maya QR)" description={`Scan the QR code and send exactly ${enrollment!.priceLabel}.`}>
+            <ManualPaymentForm enrollmentId={enrollment!.id} priceLabel={enrollment!.priceLabel} wallets={manual!.wallets} declined={manual!.declined ? { reference: manual!.declined.reference, reason: manual!.declined.reason ?? "" } : null} />
+          </Card>
+        </div>
+      )}
       {completed && <div className="mb-6"><Banner tone="success" title={`Completed ${fmtDate(enrollment!.completedAt)}`}>{enrollment!.examScore !== null ? `Best quiz score ${enrollment!.examScore}%.` : ""}{course.certification ? ` Certification: ${course.certification.name}.` : ""}</Banner></div>}
       {enrollment && !locked && !completed && course.welcomeMessage && <div className="mb-6"><Banner tone="info" title="From your coach">{course.welcomeMessage}</Banner></div>}
 
@@ -80,7 +92,7 @@ export default async function CoursePage({ params, searchParams }: { params: Pro
               course.modules.length === 0 ? <EmptyState title="The coach has not added lessons yet" description={course.syllabus ? "See the overview below." : undefined} /> : <LessonContent modules={course.modules} courseId={course.id} progress={lessonProgress} submissions={submissions} locked={lockedLessons} />
             ) : (
               <>
-                <div className="mb-4 flex items-center gap-3 rounded-2xl bg-ink-50 p-5 text-[14px] text-ink-500"><Lock className="h-5 w-5 text-ink-300" /> {enrollment ? "Lessons unlock as soon as your payment is recorded." : "Enrol to open the lessons."}</div>
+                <div className="mb-4 flex items-center gap-3 rounded-2xl bg-ink-50 p-5 text-[14px] text-ink-500"><Lock className="h-5 w-5 text-ink-300" /> {enrollment ? manual?.waiting ? "Lessons unlock once your payment is approved." : "Lessons unlock as soon as your payment is recorded." : "Enrol to open the lessons."}</div>
                 {course.outline.length > 0 && <LessonOutline modules={course.outline} />}
               </>
             )}

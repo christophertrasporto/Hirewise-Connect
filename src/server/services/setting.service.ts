@@ -137,6 +137,13 @@ export const SETTING_SCHEMAS = {
       showBuyerEmail: z.boolean().default(false),
     })
     .default(() => ({ coachShareBps: 6000, refundWindowDays: 14, holdBufferDays: 7, minimumWithdrawalMinor: 50_000, showBuyerEmail: false })),
+  /** Manual QR payments: the uploaded GCash and Maya QR images (edited under Staff, Academy, QR payments). A wallet without an image is not offered. */
+  manualPayment: z
+    .object({
+      gcash: z.object({ imageKey: z.string().nullable().default(null), accountName: z.string().default("") }).default(() => ({ imageKey: null, accountName: "" })),
+      maya: z.object({ imageKey: z.string().nullable().default(null), accountName: z.string().default("") }).default(() => ({ imageKey: null, accountName: "" })),
+    })
+    .default(() => ({ gcash: { imageKey: null, accountName: "" }, maya: { imageKey: null, accountName: "" } })),
   /** Public Academy. With requireApproval off, a coach publishes their own course (it still needs a published lesson). */
   academy: z.object({ requireApproval: z.boolean().default(true) }).default(() => ({ requireApproval: true })),
   /** Promo codes: a use reserved on an unpaid enrolment is released after this many days. */

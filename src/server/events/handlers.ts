@@ -197,6 +197,13 @@ export const EVENT_HANDLERS: { [T in DomainEventType]: EventHandler<T> } = {
   ONLINE_PAYMENT_PROBLEM: async (db, p) => {
     await notifyStaff(db, ["ADMIN", "SALES"], { type: "ONLINE_PAYMENT_PROBLEM", title: `Online payment needs attention: ${p.courseTitle}`, body: `${p.learnerEmail}: ${p.reason}`, dedupeKey: `ONLPAY:${p.onlinePaymentId}` });
   },
+  // Manual QR payments. Approval notifies through COURSE_PAYMENT_RECORDED, like any recorded payment.
+  MANUAL_PAYMENT_SUBMITTED: async (db, p) => {
+    await notifyStaff(db, ["ADMIN", "SUPER_ADMIN"], { type: "MANUAL_PAYMENT_SUBMITTED", title: `QR payment to check: ${formatMoney(p.amountMinor, p.currency)} for ${p.courseTitle}`, body: `${p.buyerName} says they paid by ${p.walletLabel}, reference ${p.reference}. Check your account, then approve it under Academy, QR payments.`, dedupeKey: `MANPAY:${p.paymentId}`, email: true });
+  },
+  MANUAL_PAYMENT_REJECTED: async (db, p) => {
+    await notifyUser(db, { userId: p.agentUserId, type: "MANUAL_PAYMENT_REJECTED", title: `Your payment for ${p.courseTitle} was not approved`, body: `Reference ${p.reference}: ${p.reason} Open the course to check the reference number and enter it again.`, email: { to: p.agentEmail }, dedupeKey: `MANREJ:${p.paymentId}` });
+  },
   // Coach wallet
   WALLET_EARNING_CREATED: async () => {},
   WALLET_EARNING_REVERSED: async () => {},

@@ -9,6 +9,7 @@ import { rateLimit } from "@/server/auth/rate-limit";
 import { getEnv } from "@/server/env";
 import { logger } from "@/server/logger";
 import { getPayPalGateway, paypalEnabled, PAYPAL_CURRENCIES, type PayPalWebhookHeaders } from "@/server/adapters/paypal";
+import { assertNoManualPaymentWaiting } from "./manual-payment.service";
 import { NOT_YET_FINAL, flagProblem, settleConfirmedPayment, type ReconcileResult } from "./online-payment.service";
 
 /**
@@ -39,6 +40,7 @@ export async function startPayPalCheckout(db: PrismaClient, actor: Actor, enroll
   if (!e || e.agentProfileId !== actor.agentProfileId) throw new NotFoundError();
   if (e.paymentStatus !== "PENDING") throw new UserMessageError("This course does not need a payment.");
   if (!paypalAvailableFor({ currency: e.currency, priceCents: e.priceCents })) throw new UserMessageError("This course cannot be paid with PayPal. Pay by bank transfer or GCash instead.");
+  await assertNoManualPaymentWaiting(db, e.id);
   rateLimit(`paypal-start:${actor.userId}`, 10, 60 * 60_000);
 
   const open = await onlinePaymentRepository.findOpen(db, e.id, new Date(Date.now() - REUSE_WINDOW_MS), PROVIDER);

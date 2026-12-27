@@ -8,6 +8,7 @@ import { getEnrollmentForAgent } from "@/server/services/academy.service";
 import { NotFoundError } from "@/server/policies/authorize";
 import { mayaAvailableFor, reconcileMyCourse } from "@/server/services/maya-payment.service";
 import { paypalAvailableFor, reconcileMyPayPalPayment } from "@/server/services/paypal-payment.service";
+import { manualPaymentForLearner, manualWalletsFor } from "@/server/services/manual-payment.service";
 import { PageHeader, Card, Banner } from "@/components/app/ui";
 import { CourseCover } from "@/components/academy/CourseTile";
 import { PurchaseForm } from "@/components/academy/PurchaseForm";
@@ -55,16 +56,19 @@ export default async function BuyCoursePage({ params }: { params: Promise<{ cour
   }
   if (enrollment && enrollment.paymentStatus !== "PENDING") redirect(`/courses/${courseId}`);
 
+  // A QR payment is already with staff: the course page shows its reference and what happens next.
+  if (enrollment && (await manualPaymentForLearner(prisma, actor, enrollment.id)).waiting) redirect(`/courses/${courseId}`);
+
   const onboardingLock = "locked" in data && data.locked?.kind === "ONBOARDING" ? data.locked : null;
   const pricing = enrollment ? { currency: enrollment.currency, priceCents: enrollment.priceCents, priceLabel: enrollment.priceLabel } : { currency: course.currency, priceCents: course.priceCents, priceLabel: course.priceLabel };
-  const methods = { maya: mayaAvailableFor(pricing), paypal: paypalAvailableFor(pricing) };
+  const methods = { maya: mayaAvailableFor(pricing), paypal: paypalAvailableFor(pricing), qr: (await manualWalletsFor(prisma, pricing)).length > 0 };
 
   return (
     <>
       <Link href="/courses" className="mb-4 inline-flex items-center gap-1.5 text-[13.5px] font-medium text-ink-500 hover:text-ink-900">
         <ArrowLeft className="h-4 w-4" /> Courses
       </Link>
-      <PageHeader eyebrow="Checkout" title={course.title} description={enrollment ? "You are enrolled. Choose how to pay and the lessons unlock automatically." : "One step: choose how to pay and you are enrolled."} />
+      <PageHeader eyebrow="Checkout" title={course.title} description={enrollment ? "You are enrolled. Choose how to pay to unlock the lessons." : "One step: choose how to pay and you are enrolled."} />
 
       <div className="grid gap-5 lg:grid-cols-[1.1fr_0.9fr]">
         <div className="space-y-5">
