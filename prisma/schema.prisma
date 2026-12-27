@@ -1462,6 +1462,8 @@ model AcademyCourse {
   externalProvider                  String?
   /// The partner's price as typed text (for example "from $19"); never used in any calculation.
   externalPriceLabel                String?
+  /// Referral commission rate for this course in basis points; null = the program's global rate. 0 = this course earns no commission.
+  referralRateBps                   Int?
   createdAt                         DateTime               @default(now())
   updatedAt                         DateTime               @updatedAt
   externalClicks                    ExternalCourseClick[]

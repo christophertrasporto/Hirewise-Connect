@@ -114,17 +114,20 @@ export async function referralOverview(db: PrismaClient, actor: Actor) {
   assertCanRefer(actor);
   const settings = await getSetting(db, "referrals");
   const code = await ensureReferralCode(db, actor.userId);
-  const [clicks, signups, sales, balance] = await Promise.all([
+  const [clicks, signups, sales, balance, courseRates] = await Promise.all([
     referralRepository.clickCount(db, actor.userId),
     referralRepository.signupCount(db, actor.userId),
     referralRepository.commissionCount(db, actor.userId),
     balanceFor(db, actor.userId, settings.payoutCurrency),
+    referralRepository.coursesWithRate(db, { publicOnly: true }),
   ]);
   return {
     code,
     link: referralLink(code),
     rateBps: settings.commissionRateBps,
     rateLabel: rateLabel(settings.commissionRateBps),
+    /** Courses that pay a different rate from the one above. */
+    courseRates: courseRates.filter((c) => c.referralRateBps !== settings.commissionRateBps).map((c) => ({ courseId: c.id, title: c.title, rateLabel: rateLabel(c.referralRateBps!) })),
     holdDays: settings.holdDays,
     minimumPayoutMinor: settings.minimumPayoutMinor,
     currency: settings.payoutCurrency,

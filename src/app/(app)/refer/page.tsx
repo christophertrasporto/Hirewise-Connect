@@ -20,11 +20,21 @@ export default async function ReferPage() {
 
   return (
     <>
-      <PageHeader eyebrow="Refer & Earn" title="Earn when people you refer buy courses" description={`Share your link. When someone signs up through it, you earn ${o.rateLabel} of every course they buy for as long as their account exists. Commissions are held for ${o.holdDays} days (the refund window) before they become payable.`} />
+      <PageHeader eyebrow="Refer & Earn" title="Earn when people you refer buy courses" description={`Share your link. When someone signs up through it, you earn ${o.rateLabel} of every course they buy for as long as their account exists${o.courseRates.length ? ", except the courses with their own rate listed below" : ""}. Commissions are held for ${o.holdDays} days (the refund window) before they become payable.`} />
 
       <Card title="Your referral link" description={`Your code is ${o.code}. It works for every course; the most recent link a person clicked wins.`}>
         <ReferralLinkCard link={o.link} code={o.code} />
       </Card>
+
+      {o.courseRates.length > 0 && (
+        <div className="mt-5">
+          <Card title="Courses with their own rate" description={`Every other course pays ${o.rateLabel}. The rate on the day of the sale is the one you earn.`}>
+            <ul className="divide-y divide-ink-100 text-[13.5px]">
+              {o.courseRates.map((c) => <li key={c.courseId} className="flex items-center justify-between gap-3 py-2"><span className="text-ink-700">{c.title}</span><span className="font-semibold tabular-nums text-ink-900">{c.rateLabel}</span></li>)}
+            </ul>
+          </Card>
+        </div>
+      )}
 
       <div className="my-6 grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
         <StatTile label="Clicks" value={o.clicks} />

@@ -39,6 +39,22 @@ export const referralRepository = {
     return (ELIGIBLE_ROLES as readonly string[]).includes(role);
   },
 
+  // ---------------------------------------------------------------- rates per course
+  /** The course's own rate, or null when it uses the program's rate. */
+  async courseRate(db: Db, courseId: string): Promise<number | null> {
+    return (await db.academyCourse.findUnique({ where: { id: courseId }, select: { referralRateBps: true } }))?.referralRateBps ?? null;
+  },
+  courseForRate(db: Db, courseId: string) {
+    return db.academyCourse.findUnique({ where: { id: courseId }, select: { id: true, title: true, referralRateBps: true } });
+  },
+  setCourseRate(db: Db, courseId: string, referralRateBps: number | null) {
+    return db.academyCourse.update({ where: { id: courseId }, data: { referralRateBps }, select: { id: true } });
+  },
+  /** Courses with their own rate; `publicOnly` keeps to what members can find in the catalog and buy here. */
+  coursesWithRate(db: Db, f: { publicOnly: boolean }) {
+    return db.academyCourse.findMany({ where: { referralRateBps: { not: null }, ...(f.publicOnly ? { status: "PUBLISHED", listing: "LISTED", externalUrl: null, priceCents: { gt: 0 } } : {}) }, select: { id: true, title: true, status: true, referralRateBps: true }, orderBy: { title: "asc" } });
+  },
+
   // ---------------------------------------------------------------- clicks and attribution
   createClick(db: Db, d: { referrerId: string; landingUrl: string; ipHash: string | null; userAgent: string | null }) {
     return db.referralClick.create({ data: d, select: { id: true } });
