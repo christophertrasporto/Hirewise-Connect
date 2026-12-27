@@ -224,13 +224,16 @@ describe("staff decisions", () => {
     expect(await db.outboxEvent.count({ where: { type: "MANUAL_PAYMENT_REJECTED" } })).toBe(events);
   });
 
-  it("tells Admins there is a payment to check", async () => {
+  it("tells Admins there is a payment to check, in the app and by email to their account address", async () => {
     const e = await enrolled("maria");
     const ref = newRef();
     await submit("maria", e.id, ref);
     const event = await db.outboxEvent.findFirstOrThrow({ where: { type: "MANUAL_PAYMENT_SUBMITTED" }, orderBy: { createdAt: "desc" } });
     await EVENT_HANDLERS.MANUAL_PAYMENT_SUBMITTED(db, event.payload as never);
     expect((await db.notification.findFirstOrThrow({ where: { userId: ids.admin, type: "MANUAL_PAYMENT_SUBMITTED" }, orderBy: { createdAt: "desc" } })).body).toContain(ref);
+    const mail = (await db.job.findMany({ where: { type: "SEND_EMAIL" } })).map((j) => j.payload as { to: string; subject: string; text: string }).filter((m) => m.text.includes(ref));
+    expect(mail.map((m) => m.to)).toEqual(["admin@hirewise.example"]);
+    expect(mail[0].subject).toContain("QR payment to check");
   });
 });
 
