@@ -4,7 +4,7 @@ import { Flag } from "lucide-react";
 import { prisma } from "@/server/db/client";
 import { requireActor } from "@/server/auth/require-actor";
 import { authorize } from "@/server/policies/authorize";
-import { getReferralSettings, listAffiliates } from "@/server/services/referral-admin.service";
+import { getReferralSettings, listAffiliates, listCourseReferralRates } from "@/server/services/referral-admin.service";
 import { formatMoney } from "@/server/views/seat.views";
 import { Card, EmptyState } from "@/components/app/ui";
 import { ReferralSettingsForm } from "@/components/referral/StaffForms";
@@ -14,12 +14,19 @@ export const metadata: Metadata = { title: "Referrals" };
 export default async function StaffReferralsPage() {
   const actor = await requireActor();
   authorize(actor, "referral.manage");
-  const [settings, { rows, currency }] = await Promise.all([getReferralSettings(prisma, actor), listAffiliates(prisma, actor)]);
+  const [settings, { rows, currency }, courseRates] = await Promise.all([getReferralSettings(prisma, actor), listAffiliates(prisma, actor), listCourseReferralRates(prisma, actor)]);
   const m = (n: number) => formatMoney(n, currency);
   return (
     <div className="space-y-5">
       <Card title="Program settings" description="The rate applies to future sales only: every commission stores the rate it was made at. The hold period is counted from the confirmed payment.">
         <ReferralSettingsForm s={settings} />
+      </Card>
+      <Card title="Rates by course" description="Courses with their own rate. Every other course uses the commission rate above. Set one in the course's Settings tab.">
+        {courseRates.length === 0 ? <EmptyState title="Every course uses the main rate" /> : (
+          <ul className="divide-y divide-ink-100 text-[13.5px]">
+            {courseRates.map((c) => <li key={c.courseId} className="flex items-center justify-between gap-3 py-2.5"><Link href={`/courses/manage/${c.courseId}/settings`} className="font-semibold text-ink-900 hover:text-brand-700">{c.title}</Link><span className="font-semibold tabular-nums">{c.rateLabel}</span></li>)}
+          </ul>
+        )}
       </Card>
       <Card title={`Affiliates (${rows.length})`} description="Members with clicks, referred sign-ups, or commissions. Open one to see the ledger, flags, and adjustments.">
         {rows.length === 0 ? <EmptyState title="No referral activity yet" description="Members get a link on their Refer & Earn page." /> : (

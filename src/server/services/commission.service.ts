@@ -47,7 +47,9 @@ export async function recordCommissionForPayment(tx: Db, p: PaymentFacts): Promi
 
   const settings = await getSetting(tx, "referrals");
   const base = commissionBase({ paid: p.paidMinor, taxes: p.taxesMinor, fees: p.feesMinor, listPrice: p.listMinor ?? null });
-  const amount = commissionAmount(base, settings.commissionRateBps);
+  // A course can carry its own rate; without one the program's rate applies. Either way it is locked on the commission.
+  const rateBps = (await referralRepository.courseRate(tx, p.courseId)) ?? settings.commissionRateBps;
+  const amount = commissionAmount(base, rateBps);
   if (base <= 0 || amount <= 0) return null;
 
   const availableAt = new Date(p.paidAt.getTime() + settings.holdDays * 86_400_000);
@@ -59,7 +61,7 @@ export async function recordCommissionForPayment(tx: Db, p: PaymentFacts): Promi
     courseId: p.courseId,
     courseTitle: p.courseTitle,
     saleAmount: base,
-    rateBps: settings.commissionRateBps,
+    rateBps,
     commissionAmount: amount,
     currency: p.currency,
     status: settings.holdDays === 0 ? "PAYABLE" : "ON_HOLD",
@@ -68,7 +70,7 @@ export async function recordCommissionForPayment(tx: Db, p: PaymentFacts): Promi
   const row = await referralRepository.findBySource(tx, p.sourceType, p.sourceId);
   if (!row) return null;
   if (created) {
-    await audit(tx, { actor: systemActor(), action: "COMMISSION_CREATED", entityType: "Commission", entityId: row.id, newValue: { referrerId: referrer.id, buyerId: buyer.id, sourceType: p.sourceType, sourceId: p.sourceId, saleAmount: base, rateBps: settings.commissionRateBps, commissionAmount: amount, currency: p.currency } });
+    await audit(tx, { actor: systemActor(), action: "COMMISSION_CREATED", entityType: "Commission", entityId: row.id, newValue: { referrerId: referrer.id, buyerId: buyer.id, sourceType: p.sourceType, sourceId: p.sourceId, saleAmount: base, rateBps, commissionAmount: amount, currency: p.currency } });
     await publishEvent(tx, "COMMISSION_CREATED", { commissionId: row.id, referrerUserId: referrer.id, courseTitle: p.courseTitle, commissionAmount: amount, currency: p.currency, availableAt: availableAt.toISOString() });
   }
   return { commissionId: row.id, created };

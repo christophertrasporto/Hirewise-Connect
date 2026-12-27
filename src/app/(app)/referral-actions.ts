@@ -5,7 +5,7 @@ import { prisma } from "@/server/db/client";
 import { requireActor } from "@/server/auth/require-actor";
 import { toActionError, formString, type ActionResult } from "@/server/http/action-result";
 import { savePayoutDetails, requestPayout, approvePayout, markPayoutPaid, rejectPayout } from "@/server/services/payout.service";
-import { updateReferralSettings, reviewReferralFlag } from "@/server/services/referral-admin.service";
+import { updateReferralSettings, setCourseReferralRate, reviewReferralFlag } from "@/server/services/referral-admin.service";
 import { reverseCommissionManually, adjustReferrerBalance } from "@/server/services/commission.service";
 import { recordCourseRefund } from "@/server/services/academy.service";
 import { recordCoursePurchaseRefund } from "@/server/services/training.service";
@@ -58,6 +58,23 @@ export async function updateReferralSettingsAction(_prev: ActionResult, fd: Form
       minimumPayoutMinor: toMinor(formString(fd, "minimumPayout") || "0", "minimumPayout"),
       payoutCurrency: formString(fd, "payoutCurrency").toUpperCase() || "USD",
     }, formString(fd, "reason") || undefined);
+    revalidatePath("/staff/referrals", "layout");
+    revalidatePath("/refer");
+    return { ok: true };
+  } catch (e) {
+    return toActionError(e);
+  }
+}
+
+/** Admin: a course's own referral rate; an empty field goes back to the main rate. */
+export async function setCourseReferralRateAction(_prev: ActionResult, fd: FormData): Promise<ActionResult> {
+  try {
+    const actor = await requireActor();
+    const courseId = formString(fd, "courseId");
+    const raw = formString(fd, "ratePercent").trim().replace(/\s*%$/, "");
+    if (raw && !/^\d{1,3}(\.\d{1,2})?$/.test(raw)) throw Object.assign(new Error("Enter a percentage like 20 or 12.5, or leave it empty."), { name: "RegistrationError", field: "ratePercent" });
+    await setCourseReferralRate(prisma, actor, courseId, raw ? Math.round(Number(raw) * 100) : null);
+    revalidatePath(`/courses/manage/${courseId}`, "layout");
     revalidatePath("/staff/referrals", "layout");
     revalidatePath("/refer");
     return { ok: true };

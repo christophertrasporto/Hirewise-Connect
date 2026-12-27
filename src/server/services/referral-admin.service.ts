@@ -2,6 +2,8 @@ import { z } from "zod";
 import type { PrismaClient } from "@/server/db/types";
 import type { Actor } from "@/server/auth/actor";
 import { authorize, NotFoundError } from "@/server/policies/authorize";
+import { UserMessageError } from "@/server/policies/user-message-error";
+import { rateLabel } from "@/lib/referral";
 import { referralRepository } from "@/server/repositories/referral.repository";
 import { settingRepository } from "@/server/repositories/setting.repository";
 import { audit } from "@/server/audit/audit";
@@ -25,6 +27,33 @@ export async function updateReferralSettings(db: PrismaClient, actor: Actor, raw
     await audit(tx, { actor, action: "REFERRAL_SETTINGS_SET", entityType: "Setting", entityId: "referrals", previousValue: previous?.value, newValue: next, reason });
   });
   return next;
+}
+
+/** One course's own rate (null = the program's rate) with the program's rate beside it, for the course settings page. */
+export async function getCourseReferralRate(db: PrismaClient, actor: Actor, courseId: string) {
+  authorize(actor, "referral.manage");
+  const c = await referralRepository.courseForRate(db, courseId);
+  if (!c) throw new NotFoundError();
+  return { rateBps: c.referralRateBps, globalRateBps: (await getSetting(db, "referrals")).commissionRateBps };
+}
+
+/** Sets a course's own rate, or clears it with null. Like the program's rate, it only affects future sales. */
+export async function setCourseReferralRate(db: PrismaClient, actor: Actor, courseId: string, rateBps: number | null) {
+  authorize(actor, "referral.manage");
+  if (rateBps !== null && (!Number.isInteger(rateBps) || rateBps < 0 || rateBps > 10_000)) throw new UserMessageError("Enter a rate from 0 to 100, or leave it empty to use the main rate.");
+  await db.$transaction(async (tx) => {
+    const c = await referralRepository.courseForRate(tx, courseId);
+    if (!c) throw new NotFoundError();
+    if (c.referralRateBps === rateBps) return;
+    await referralRepository.setCourseRate(tx, courseId, rateBps);
+    await audit(tx, { actor, action: "REFERRAL_SETTINGS_SET", entityType: "AcademyCourse", entityId: courseId, previousValue: { referralRateBps: c.referralRateBps }, newValue: { referralRateBps: rateBps } });
+  });
+}
+
+/** Every course with its own rate, for the staff Referrals page. */
+export async function listCourseReferralRates(db: PrismaClient, actor: Actor) {
+  authorize(actor, "referral.manage");
+  return (await referralRepository.coursesWithRate(db, { publicOnly: false })).map((c) => ({ courseId: c.id, title: c.title, status: c.status, rateLabel: rateLabel(c.referralRateBps!) }));
 }
 
 export async function listAffiliates(db: PrismaClient, actor: Actor) {

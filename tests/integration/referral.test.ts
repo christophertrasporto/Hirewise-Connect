@@ -11,7 +11,7 @@ import { recordCoursePurchase, recordCoursePurchaseRefund } from "@/server/servi
 import { ensureReferralCode, recordClick, attachReferrer, referralOverview, myCommissions, hashIp, REFERRAL_COOKIE } from "@/server/services/referral.service";
 import { recordCommissionForPayment, releaseCommissionHolds, reverseCommissionManually, adjustReferrerBalance, balanceFor } from "@/server/services/commission.service";
 import { savePayoutDetails, myPayoutDetails, requestPayout, listPayoutQueue, approvePayout, markPayoutPaid, rejectPayout, myPayouts } from "@/server/services/payout.service";
-import { getReferralSettings, updateReferralSettings, listAffiliates, affiliateDetail, reviewReferralFlag } from "@/server/services/referral-admin.service";
+import { getCourseReferralRate, getReferralSettings, listCourseReferralRates, setCourseReferralRate, updateReferralSettings, listAffiliates, affiliateDetail, reviewReferralFlag } from "@/server/services/referral-admin.service";
 import { runWorkerOnce, runMaintenance } from "@/server/jobs/worker";
 import { setSetting } from "@/server/services/setting.service";
 import { makeActor } from "@/server/auth/actor";
@@ -284,6 +284,49 @@ describe("commissions from confirmed payments", () => {
     const b2 = await referredBuyer(ids.benCode, 10_000, ids.course2);
     const r2 = (await db.$transaction((tx) => recordCommissionForPayment(tx, { sourceType: "ENROLLMENT", sourceId: b2.enrollmentId, buyerUserId: b2.userId, courseId: ids.course2, courseTitle: "x", paidMinor: 12_000, listMinor: 10_000, currency: "USD", paidAt: new Date() })))!;
     expect((await db.commission.findUniqueOrThrow({ where: { id: r2.commissionId } })).saleAmount).toBe(10_000);
+  });
+
+  it("uses a course's own rate when it has one, the main rate otherwise, and only for later sales", async () => {
+    const main = (await getReferralSettings(db, admin())).commissionRateBps;
+    const before = await referredBuyer(ids.benCode);
+    await pay(before.enrollmentId);
+    await setCourseReferralRate(db, admin(), ids.course, 2500);
+    try {
+      const own = await referredBuyer(ids.benCode);
+      await pay(own.enrollmentId);
+      expect(await commissionOf(own.enrollmentId)).toMatchObject({ rateBps: 2500, commissionAmount: 1225 });
+      expect((await commissionOf(before.enrollmentId))!.rateBps).toBe(main);
+      expect(await getCourseReferralRate(db, admin(), ids.course)).toEqual({ rateBps: 2500, globalRateBps: main });
+      expect(await listCourseReferralRates(db, admin())).toEqual([{ courseId: ids.course, title: "Cold Calling Masterclass", status: "PUBLISHED", rateLabel: "25%" }]);
+      // Referrers are told about the exception, so the headline rate is never a wrong promise.
+      expect((await referralOverview(db, makeActor("AGENT", { userId: ids.ben }))).courseRates).toEqual([{ courseId: ids.course, title: "Cold Calling Masterclass", rateLabel: "25%" }]);
+      // Another course is untouched.
+      const other = await db.$transaction((tx) => recordCommissionForPayment(tx, { sourceType: "COURSE_PURCHASE", sourceId: "own-rate-other-course", buyerUserId: own.userId, courseId: ids.course2, courseTitle: "Closing Mastery", paidMinor: 9900, listMinor: 9900, currency: "USD", paidAt: new Date() }));
+      expect((await db.commission.findUniqueOrThrow({ where: { id: other!.commissionId } })).rateBps).toBe(main);
+      await db.commission.delete({ where: { id: other!.commissionId } });
+      // 0% means no commission at all.
+      await setCourseReferralRate(db, admin(), ids.course, 0);
+      const none = await referredBuyer(ids.benCode);
+      await pay(none.enrollmentId);
+      expect(await commissionOf(none.enrollmentId)).toBeNull();
+    } finally {
+      await setCourseReferralRate(db, admin(), ids.course, null);
+    }
+    const after = await referredBuyer(ids.benCode);
+    await pay(after.enrollmentId);
+    expect((await commissionOf(after.enrollmentId))!.rateBps).toBe(main);
+    expect(await db.auditLog.count({ where: { action: "REFERRAL_SETTINGS_SET", entityType: "AcademyCourse", entityId: ids.course } })).toBe(3);
+  });
+
+  it("only Admins set a course's rate, and it must be 0 to 100%", async () => {
+    for (const role of ["AGENT", "COACH", "SALES", "CLIENT", "AGENCY_OWNER"] as const) {
+      const actor = makeActor(role, { userId: ids.ben });
+      await expect(setCourseReferralRate(db, actor, ids.course, 1000)).rejects.toThrow(ForbiddenError);
+      await expect(getCourseReferralRate(db, actor, ids.course)).rejects.toThrow(ForbiddenError);
+      await expect(listCourseReferralRates(db, actor)).rejects.toThrow(ForbiddenError);
+    }
+    for (const bad of [-1, 10_001, 12.5]) await expect(setCourseReferralRate(db, admin(), ids.course, bad)).rejects.toThrow("from 0 to 100");
+    await expect(setCourseReferralRate(db, admin(), "nope", 1000)).rejects.toThrow(NotFoundError);
   });
 
   it("locks the rate at the time of sale: changing the global rate only affects later sales", async () => {

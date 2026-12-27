@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { updateReferralSettingsAction, reviewFlagAction, reverseCommissionAction, adjustBalanceAction, payoutDecisionAction, recordRefundAction } from "@/app/(app)/referral-actions";
+import { setCourseReferralRateAction, updateReferralSettingsAction, reviewFlagAction, reverseCommissionAction, adjustBalanceAction, payoutDecisionAction, recordRefundAction } from "@/app/(app)/referral-actions";
 import { idle } from "@/server/http/action-result";
 import { Field, FormAlert, Input, Select, SubmitButton } from "@/components/ui/Form";
 
@@ -24,6 +24,23 @@ export function ReferralSettingsForm({ s }: { s: Settings }) {
       {state.error && !Object.keys(fe).length && <FormAlert>{state.error}</FormAlert>}
       {state.ok && <FormAlert tone="success">Settings saved. They apply to new clicks and new sales.</FormAlert>}
       <SubmitButton pendingText="Saving…" className="h-10">Save settings</SubmitButton>
+    </form>
+  );
+}
+
+/** Admin only. One course's own rate; empty means the main rate, 0 means the course earns no commission. */
+export function CourseReferralRateForm({ courseId, rateBps, globalLabel }: { courseId: string; rateBps: number | null; globalLabel: string }) {
+  const [state, action] = useActionState(setCourseReferralRateAction, idle);
+  const fe = state.fieldErrors ?? {};
+  return (
+    <form action={action} className="space-y-4" noValidate>
+      <input type="hidden" name="courseId" value={courseId} />
+      <Field label="Referral rate (%)" htmlFor="course-rate" error={fe.ratePercent} hint={`Leave empty to use the main rate (${globalLabel}). Enter 0 for no commission.`}>
+        <Input key={String(rateBps)} id="course-rate" name="ratePercent" inputMode="decimal" defaultValue={rateBps === null ? "" : String(rateBps / 100)} placeholder={globalLabel} invalid={!!fe.ratePercent} />
+      </Field>
+      {state.error && !Object.keys(fe).length && <FormAlert>{state.error}</FormAlert>}
+      {state.ok && <FormAlert tone="success">Saved. It applies to new sales only.</FormAlert>}
+      <SubmitButton pendingText="Saving…" className="h-10">Save rate</SubmitButton>
     </form>
   );
 }
