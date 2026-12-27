@@ -1,5 +1,6 @@
 import type { CoachEarningStatus, CoachWithdrawalStatus, EarningFeeSource, PayoutMethodKind, Prisma, WalletEntryType } from "@prisma/client";
 import type { Db } from "@/server/db/types";
+import { MANUAL_QR_PROVIDER } from "@/lib/manual-payment";
 
 const earningInclude = { coach: { select: { id: true, email: true } } } satisfies Prisma.CoachEarningInclude;
 export type CoachEarningRecord = Prisma.CoachEarningGetPayload<{ include: typeof earningInclude }>;
@@ -143,7 +144,7 @@ export const walletRepository = {
 
   // Fee lookups: a settlement report names a Maya payment id, our request reference number, or the enrolment id
   findOnlinePaymentByReference(db: Db, ref: string) {
-    return db.onlinePayment.findFirst({ where: { OR: [{ id: ref }, { providerPaymentId: ref }, { checkoutId: ref }] }, select: { enrollmentId: true } });
+    return db.onlinePayment.findFirst({ where: { provider: { not: MANUAL_QR_PROVIDER }, OR: [{ id: ref }, { providerPaymentId: ref }, { checkoutId: ref }] }, select: { enrollmentId: true } });
   },
 
   // Coach-facing facts about an enrolment

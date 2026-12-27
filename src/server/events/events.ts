@@ -79,6 +79,9 @@ export type DomainEventMap = {
   SUBMISSION_WITHDRAWN: { submissionId: string; opportunityId: string; title: string; displayName: string; agencyName: string | null; reason: string; accountManagerUserId: string | null; byExit: boolean };
   // Online course payments (Maya)
   ONLINE_PAYMENT_PROBLEM: { onlinePaymentId: string; enrollmentId: string; courseTitle: string; learnerEmail: string; reason: string };
+  // Manual QR payments (GCash, Maya)
+  MANUAL_PAYMENT_SUBMITTED: { paymentId: string; courseTitle: string; buyerName: string; walletLabel: string; reference: string; amountMinor: number; currency: string };
+  MANUAL_PAYMENT_REJECTED: { paymentId: string; courseTitle: string; agentUserId: string; agentEmail: string; reference: string; reason: string };
   // Coach wallet
   WALLET_EARNING_CREATED: { earningId: string; coachUserId: string; courseTitle: string; status: "PENDING_FEE" | "ON_HOLD" };
   WALLET_EARNING_REVERSED: { earningId: string; coachUserId: string; courseTitle: string; afterWithdrawal: boolean };

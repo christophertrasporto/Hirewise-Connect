@@ -8,11 +8,11 @@ import { toActionError, formString, type ActionResult } from "@/server/http/acti
 import { startPurchase, type PurchaseMethod } from "@/server/services/purchase.service";
 import { revalidatePublicAcademy } from "@/app/public-academy-cache";
 
-const METHODS: PurchaseMethod[] = ["MAYA", "PAYPAL", "OFFLINE"];
+const METHODS: PurchaseMethod[] = ["MAYA", "PAYPAL", "MANUAL_QR", "OFFLINE"];
 
 /**
  * The checkout screen's one button: enrol (with the promo code, if any), then go to the chosen gateway, or open the
- * course when it is free or already paid, or show the offline payment instructions on the course page.
+ * course when it is free or already paid, or show the QR code or the offline payment instructions on the course page.
  */
 export async function startPurchaseAction(_prev: ActionResult, fd: FormData): Promise<ActionResult> {
   const courseId = formString(fd, "courseId");

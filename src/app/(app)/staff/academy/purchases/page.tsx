@@ -93,13 +93,13 @@ export default async function StaffAcademyPurchasesPage({ searchParams }: { sear
         )}
       </Card>
 
-      <Card title="Online payments that did not go through" description="The latest 50 PayPal or Maya attempts that failed, expired, were cancelled, or did not match the course price. The reason is the payment provider's own message.">
+      <Card title="Online payments that did not go through" description="The latest 50 PayPal or Maya attempts that failed, expired, were cancelled, or did not match the course price, and QR payments staff did not approve. The reason is the payment provider's own message, or what staff wrote.">
         {failed.length === 0 ? <EmptyState title="No failed attempts" /> : (
           <ul className="divide-y divide-ink-100">
             {failed.map((f) => (
               <li key={f.id} className="py-3">
                 <p className="text-[14px] font-semibold text-ink-900"><Link href={`/staff/talent/${f.buyerProfileId}`} className="hover:text-brand-700">{f.buyerName}</Link> <span className="font-normal text-ink-500">· {f.courseTitle}</span></p>
-                <p className="text-[12.5px] text-ink-400">{f.provider === "PAYPAL" ? "PayPal" : f.provider === "MAYA" ? "Maya" : f.provider} · {formatMoney(f.amountMinor, f.currency)} · {f.status.toLowerCase()} · {fmtDate(f.at)}</p>
+                <p className="text-[12.5px] text-ink-400">{f.provider === "PAYPAL" ? "PayPal" : f.provider === "MAYA" ? "Maya" : f.provider === "MANUAL_QR" ? "QR payment" : f.provider} · {formatMoney(f.amountMinor, f.currency)} · {f.status.toLowerCase()} · {fmtDate(f.at)}</p>
                 {f.reason && <p className="mt-0.5 text-[12.5px] text-ink-600">{f.reason}</p>}
               </li>
             ))}

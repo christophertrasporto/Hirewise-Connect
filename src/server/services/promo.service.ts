@@ -8,6 +8,7 @@ import { publishEvent } from "@/server/events/outbox";
 import { rateLimit } from "@/server/auth/rate-limit";
 import { academyRepository } from "@/server/repositories/academy.repository";
 import { onlinePaymentRepository } from "@/server/repositories/online-payment.repository";
+import { manualPaymentRepository } from "@/server/repositories/manual-payment.repository";
 import { promoRepository, type PromoCodeRecord } from "@/server/repositories/promo.repository";
 import { trainingRepository } from "@/server/repositories/training.repository";
 import { discountLabel, evaluatePromo, isValidCodeFormat, normalizeCode, PROMO_REFUSAL_MESSAGE, type PromoDiscount, type PromoFacts } from "@/lib/promo";
@@ -311,6 +312,8 @@ async function ownPendingEnrollment(db: Db, actor: Actor, enrollmentId: string) 
   const e = await academyRepository.findEnrollmentById(db, enrollmentId);
   if (!e || e.agentProfileId !== profileId) throw new NotFoundError();
   if (e.paymentStatus !== "PENDING") throw new PromoError("A code can only be changed while the payment is pending.");
+  // The learner already sent the money at this price; staff decide that payment first.
+  if (await manualPaymentRepository.findWaiting(db, e.id)) throw new PromoError("Your QR payment is waiting for approval, so the price cannot change right now.");
   return e;
 }
 
@@ -348,6 +351,8 @@ export async function releaseStaleReservations(db: PrismaClient, now = new Date(
     await db.$transaction(async (tx) => {
       const e = await academyRepository.findEnrollmentById(tx, r.enrollmentId);
       if (!e || e.paymentStatus !== "PENDING") return;
+      // Paid by QR at the code's price and waiting for staff: the code stays reserved until they decide.
+      if (await manualPaymentRepository.findWaiting(tx, e.id)) return;
       if (await releaseTx(tx, systemActor(), e, `Unpaid after ${reservationDays} days`, r.userId)) released++;
     });
   }

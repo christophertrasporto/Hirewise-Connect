@@ -1,5 +1,6 @@
 import type { OnlinePaymentStatus, Prisma } from "@prisma/client";
 import type { Db } from "@/server/db/types";
+import { MANUAL_QR_PROVIDER } from "@/lib/manual-payment";
 
 const include = { enrollment: { select: { id: true, courseId: true, agentProfileId: true, priceCents: true, currency: true, paymentStatus: true, course: { select: { id: true, title: true } }, agentProfile: { select: { userId: true, user: { select: { email: true } } } } } } } satisfies Prisma.OnlinePaymentInclude;
 export type OnlinePaymentRecord = Prisma.OnlinePaymentGetPayload<{ include: typeof include }>;
@@ -29,9 +30,9 @@ export const onlinePaymentRepository = {
     const r = await db.onlinePayment.updateMany({ where: { id, status: { in: from } }, data });
     return r.count;
   },
-  /** The price changed under an open checkout (a promo code): that attempt can no longer settle the enrolment. */
+  /** The price changed under an open checkout (a promo code): that attempt can no longer settle the enrolment. A manual QR payment is kept: the money may already be sent, so staff decide it. */
   async cancelOpenForEnrollment(db: Db, enrollmentId: string, reason: string) {
-    const r = await db.onlinePayment.updateMany({ where: { enrollmentId, status: { in: ["CREATED", "PENDING"] } }, data: { status: "CANCELLED", failureReason: reason } });
+    const r = await db.onlinePayment.updateMany({ where: { enrollmentId, provider: { not: MANUAL_QR_PROVIDER }, status: { in: ["CREATED", "PENDING"] } }, data: { status: "CANCELLED", failureReason: reason } });
     return r.count;
   },
   listToReconcile(db: Db, olderThan: Date, newerThan: Date, take = 25, provider?: string) {

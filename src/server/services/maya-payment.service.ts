@@ -10,6 +10,7 @@ import { getEnv } from "@/server/env";
 import { logger } from "@/server/logger";
 import { getMayaGateway, mayaEnabled, mayaWebhookKeys, type MayaPayment } from "@/server/adapters/maya";
 import { verifyMayaSignature } from "@/lib/maya-signature";
+import { assertNoManualPaymentWaiting } from "./manual-payment.service";
 import { NOT_YET_FINAL, settleConfirmedPayment, type ReconcileResult } from "./online-payment.service";
 
 export type { ReconcileResult };
@@ -44,6 +45,7 @@ export async function startMayaCheckout(db: PrismaClient, actor: Actor, enrollme
   if (!e || e.agentProfileId !== actor.agentProfileId) throw new NotFoundError();
   if (e.paymentStatus !== "PENDING") throw new UserMessageError("This course does not need a payment.");
   if (!mayaAvailableFor({ currency: e.currency, priceCents: e.priceCents })) throw new UserMessageError("This course cannot be paid with Maya. Pay by bank transfer or GCash instead.");
+  await assertNoManualPaymentWaiting(db, e.id);
   rateLimit(`maya-start:${actor.userId}`, 10, 60 * 60_000);
 
   const open = await onlinePaymentRepository.findOpen(db, e.id, new Date(Date.now() - REUSE_WINDOW_MS), PROVIDER);

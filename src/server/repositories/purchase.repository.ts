@@ -14,6 +14,7 @@ function purchaseWhere(q: PurchaseQuery): Prisma.CourseEnrollmentWhereInput {
   switch (q.method) {
     case "PAYPAL":
     case "MAYA":
+    case "MANUAL_QR":
       and.push({ onlinePayments: { some: { provider: q.method, status: "PAID" } } });
       break;
     case "ACCESS_CODE":

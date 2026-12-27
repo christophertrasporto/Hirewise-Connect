@@ -8,13 +8,14 @@ import { z } from "zod";
 export const PURCHASE_STATUSES = ["PAID", "PENDING", "REFUNDED", "WAIVED"] as const;
 export type PurchaseStatus = (typeof PURCHASE_STATUSES)[number];
 
-export const PURCHASE_METHODS = ["PAYPAL", "MAYA", "MANUAL", "ACCESS_CODE", "COURSE_SEAT", "WAIVED"] as const;
+export const PURCHASE_METHODS = ["PAYPAL", "MAYA", "MANUAL_QR", "MANUAL", "ACCESS_CODE", "COURSE_SEAT", "WAIVED"] as const;
 export type PurchaseMethod = (typeof PURCHASE_METHODS)[number];
 
 export const PURCHASE_STATUS_LABEL: Record<PurchaseStatus, string> = { PAID: "Paid", PENDING: "Pending", REFUNDED: "Refunded", WAIVED: "Waived" };
 export const PURCHASE_METHOD_LABEL: Record<PurchaseMethod, string> = {
   PAYPAL: "PayPal",
   MAYA: "Maya",
+  MANUAL_QR: "GCash / Maya QR (approved by staff)",
   MANUAL: "Bank / GCash (recorded by staff)",
   ACCESS_CODE: "Access code",
   COURSE_SEAT: "Agency course seat",
@@ -26,10 +27,11 @@ export const PURCHASES_CSV_LIMIT = 5000;
 
 type MethodFacts = { paymentStatus: string; hasPaidOnlinePayment: string | null; hasAccessCode: boolean; hasCourseSeat: boolean };
 
-/** How a purchase was paid. The first rule that fits wins: a confirmed online payment, an access code, an agency seat, a waiver, else staff recorded it. */
+/** How a purchase was paid. The first rule that fits wins: a confirmed online payment, an approved QR payment, an access code, an agency seat, a waiver, else staff recorded it. */
 export function purchaseMethod(f: MethodFacts): PurchaseMethod {
   if (f.hasPaidOnlinePayment === "PAYPAL") return "PAYPAL";
   if (f.hasPaidOnlinePayment === "MAYA") return "MAYA";
+  if (f.hasPaidOnlinePayment === "MANUAL_QR") return "MANUAL_QR";
   if (f.hasAccessCode) return "ACCESS_CODE";
   if (f.hasCourseSeat) return "COURSE_SEAT";
   if (f.paymentStatus === "WAIVED") return "WAIVED";
