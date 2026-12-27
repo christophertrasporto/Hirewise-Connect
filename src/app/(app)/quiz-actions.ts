@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/server/db/client";
 import { requireActor } from "@/server/auth/require-actor";
 import { toActionError, formString, type ActionResult } from "@/server/http/action-result";
-import { questionSchema, saveQuestion, deleteQuestion, moveQuestion, duplicateQuestion, startAttempt, submitAttempt, reviewAttempt, reviewSchema, type AnswerMap } from "@/server/services/quiz.service";
+import { questionSchema, saveQuestion, deleteQuestion, moveQuestion, duplicateQuestion, startAttempt, submitAttempt, reviewAttempt, reviewSchema, lessonQuizForLearner, type AnswerMap, type LessonQuizView } from "@/server/services/quiz.service";
 
 function revalidateLesson(courseId: string, lessonId: string) {
   revalidatePath(`/courses/manage/${courseId}/lessons/${lessonId}`);
@@ -108,6 +108,16 @@ export async function startAttemptAction(_prev: ActionResult, fd: FormData): Pro
     return toActionError(e);
   }
   redirect(`/courses/attempt/${attemptId}`);
+}
+
+/** Loads the quiz shown under a lesson; `start` opens a retake or a timed quiz. */
+export async function lessonQuizAction(lessonId: string, start = false): Promise<ActionResult<LessonQuizView>> {
+  try {
+    const actor = await requireActor();
+    return { ok: true, data: await lessonQuizForLearner(prisma, actor, String(lessonId), { start: start === true }) };
+  } catch (e) {
+    return toActionError(e);
+  }
 }
 
 export type SubmitResult = { scorePercent: number; passed: boolean | null; expired: boolean; pendingReview: boolean; attemptsLeft: number | null; courseCompleted: boolean; coursePercent: number };

@@ -12,6 +12,8 @@ type Props = {
   requiredPercent: number;
   initial: MediaInitial;
   trackable: boolean;
+  /** Questions asked under the video once it has been watched. */
+  questionCount?: number;
   /** Progress endpoint override (the onboarding welcome video reports to its own route). */
   endpoint?: string;
   /** Only allow seeking back into what has already been played (plus 3 s). Off for lessons, on for the welcome video. */
@@ -23,7 +25,7 @@ type Props = {
 /** Uploaded video with native controls and real-watching tracking; completes once the required share is watched. */
 export function VideoPlayer(p: Props) {
   const video = useRef<HTMLVideoElement>(null);
-  const mp = useMediaProgress({ lessonId: p.lessonId, trackable: p.trackable, initial: p.initial, questionCount: 0, durationSec: p.durationSec, endpoint: p.endpoint });
+  const mp = useMediaProgress({ lessonId: p.lessonId, trackable: p.trackable, initial: p.initial, questionCount: p.questionCount ?? 0, durationSec: p.durationSec, endpoint: p.endpoint });
   const maxReached = useRef(p.initial.positionSec);
 
   useEffect(() => {
@@ -77,7 +79,7 @@ export function VideoPlayer(p: Props) {
   return (
     <div>
       <video ref={video} controls controlsList="nodownload" playsInline preload="metadata" className="aspect-video w-full rounded-2xl bg-ink-900" src={p.src} title={p.title} />
-      {p.trackable && <MediaProgressBar state={mp.state} requiredPercent={p.requiredPercent} questionCount={0} quizHref={null} verb="watched" error={mp.error} completedNote={p.completedNote} />}
+      {p.trackable && <MediaProgressBar state={mp.state} requiredPercent={p.requiredPercent} questionCount={p.questionCount ?? 0} verb="watched" error={mp.error} completedNote={p.completedNote} />}
     </div>
   );
 }

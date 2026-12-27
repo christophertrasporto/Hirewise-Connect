@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { ArrowLeft, Award, ExternalLink, Lock } from "lucide-react";
 import { prisma } from "@/server/db/client";
 import { requireActor } from "@/server/auth/require-actor";
@@ -18,14 +18,16 @@ import { AccessCodeBox } from "@/components/academy/AccessCodeBox";
 import { mayaAvailableFor, reconcileMyCourse } from "@/server/services/maya-payment.service";
 import { paypalAvailableFor, reconcileMyPayPalPayment } from "@/server/services/paypal-payment.service";
 import { manualPaymentForLearner } from "@/server/services/manual-payment.service";
-import { LessonContent, LessonOutline, embedUrl } from "@/components/academy/LessonContent";
+import { LessonOutline, embedUrl } from "@/components/academy/LessonContent";
+import { LessonList } from "@/components/academy/LessonList";
+import { playerStartLessonId } from "@/lib/course-player";
 
 export const metadata: Metadata = { title: "Course" };
 
-export default async function CoursePage({ params, searchParams }: { params: Promise<{ courseId: string }>; searchParams: Promise<{ pay?: string }> }) {
+export default async function CoursePage({ params, searchParams }: { params: Promise<{ courseId: string }>; searchParams: Promise<{ pay?: string; view?: string }> }) {
   const actor = await requireActor();
   const { courseId } = await params;
-  const { pay } = await searchParams;
+  const { pay, view } = await searchParams;
   // Back from Maya or PayPal (or just opening the course): confirm any open online payment by lookup (PayPal: capture first) so the course unlocks at once.
   await Promise.all([reconcileMyCourse(prisma, actor, courseId), reconcileMyPayPalPayment(prisma, actor, courseId)]);
   let data: Awaited<ReturnType<typeof getEnrollmentForAgent>>;
@@ -35,7 +37,7 @@ export default async function CoursePage({ params, searchParams }: { params: Pro
     if (e instanceof NotFoundError) notFound();
     throw e;
   }
-  const { course, enrollment, lessonProgress, courseProgress, submissions, lockedLessons } = data;
+  const { course, enrollment, lessonProgress, courseProgress, lockedLessons } = data;
   if (course.partner && !enrollment) {
     // Taught on another site: nothing to enrol in or pay for here.
     return (
@@ -55,6 +57,9 @@ export default async function CoursePage({ params, searchParams }: { params: Pro
   const qrOk = !!manual && manual.wallets.length > 0;
   const onlineNames = [mayaOk && "Maya", paypalOk && "PayPal"].filter(Boolean).join(" or ");
   const courseOnline = [mayaAvailableFor({ currency: course.currency, priceCents: course.priceCents }) && "Maya", paypalAvailableFor({ currency: course.currency, priceCents: course.priceCents }) && "PayPal"].filter(Boolean).join(" or ");
+  // An open course goes straight to its lesson player, where the learner left off; the overview is one link away.
+  const startLessonId = enrollment && !locked && !onboardingLock && course.modules ? playerStartLessonId(course.modules.flatMap((m) => m.lessons.map((l) => l.id)), lessonProgress, lockedLessons) : null;
+  if (startLessonId && view !== "overview") redirect(`/courses/${course.id}/lessons/${startLessonId}`);
   const completed = enrollment?.status === "COMPLETED";
   const intro = course.introVideoUrl ? embedUrl(course.introVideoUrl) : null;
   const requiredLessons = course.modules?.flatMap((m) => m.lessons).filter((l) => l.isRequired) ?? [];
@@ -79,7 +84,7 @@ export default async function CoursePage({ params, searchParams }: { params: Pro
       {completed && <div className="mb-6"><Banner tone="success" title={`Completed ${fmtDate(enrollment!.completedAt)}`}>{enrollment!.examScore !== null ? `Best quiz score ${enrollment!.examScore}%.` : ""}{course.certification ? ` Certification: ${course.certification.name}.` : ""}</Banner></div>}
       {enrollment && !locked && !completed && course.welcomeMessage && <div className="mb-6"><Banner tone="info" title="From your coach">{course.welcomeMessage}</Banner></div>}
 
-      {enrollment && !locked && course.modules?.[0]?.lessons[0] && <div className="mb-6"><Link href={`/courses/${course.id}/lessons/${course.modules[0].lessons[0].id}`} className="inline-flex h-10 items-center gap-2 rounded-[10px] border border-ink-200 bg-white px-4 text-[13.5px] font-semibold text-ink-800 hover:bg-ink-50">Open the lesson player</Link></div>}
+      {startLessonId && <div className="mb-6"><Link href={`/courses/${course.id}/lessons/${startLessonId}`} className="inline-flex h-10 items-center gap-2 rounded-[10px] bg-brand-600 px-4 text-[13.5px] font-semibold text-white hover:bg-brand-700">Open the lessons</Link></div>}
       <div className="mb-6 max-w-2xl overflow-hidden rounded-card border border-ink-100 shadow-card">
         <CourseCover title={course.title} category={course.category} difficulty={course.difficulty} coverUrl={course.coverUrl} eager />
       </div>
@@ -89,7 +94,7 @@ export default async function CoursePage({ params, searchParams }: { params: Pro
           {!enrollment && intro && <Card title="Introduction"><div className="aspect-video overflow-hidden rounded-2xl bg-ink-900"><iframe src={intro} title="Course introduction" className="h-full w-full" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" /></div></Card>}
           <Card title="Lessons" description={course.lessonCount > 0 ? `${course.outline.length} module${course.outline.length === 1 ? "" : "s"} · ${course.lessonCount} lesson${course.lessonCount === 1 ? "" : "s"} · ${requiredLessons.length || course.outline.flatMap((m) => m.lessons).length} required` : undefined}>
             {course.modules ? (
-              course.modules.length === 0 ? <EmptyState title="The coach has not added lessons yet" description={course.syllabus ? "See the overview below." : undefined} /> : <LessonContent modules={course.modules} courseId={course.id} progress={lessonProgress} submissions={submissions} locked={lockedLessons} />
+              course.modules.length === 0 ? <EmptyState title="The coach has not added lessons yet" description={course.syllabus ? "See the overview below." : undefined} /> : <LessonList modules={course.modules} courseId={course.id} progress={lessonProgress} locked={lockedLessons} />
             ) : (
               <>
                 <div className="mb-4 flex items-center gap-3 rounded-2xl bg-ink-50 p-5 text-[14px] text-ink-500"><Lock className="h-5 w-5 text-ink-300" /> {enrollment ? manual?.waiting ? "Lessons unlock once your payment is approved." : "Lessons unlock as soon as your payment is recorded." : "Enrol to open the lessons."}</div>

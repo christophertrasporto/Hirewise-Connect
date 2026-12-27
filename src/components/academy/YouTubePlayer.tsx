@@ -4,7 +4,7 @@ import { useEffect, useId, useRef } from "react";
 import { useMediaProgress, type MediaInitial } from "@/components/academy/use-media-progress";
 import { MediaProgressBar } from "@/components/academy/MediaProgressBar";
 
-type Props = { lessonId: string; videoId: string; title: string; durationSec: number | null; requiredPercent: number; initial: MediaInitial; trackable: boolean };
+type Props = { lessonId: string; videoId: string; title: string; durationSec: number | null; requiredPercent: number; initial: MediaInitial; trackable: boolean; questionCount?: number };
 
 type YTPlayer = { getCurrentTime(): number; getDuration(): number; getPlaybackRate(): number; getPlayerState(): number; seekTo(sec: number, allowSeekAhead: boolean): void; destroy(): void };
 type YTNamespace = { Player: new (el: HTMLElement, opts: Record<string, unknown>) => YTPlayer; PlayerState: { PLAYING: number; PAUSED: number; ENDED: number; BUFFERING: number } };
@@ -45,7 +45,7 @@ function loadApi(): Promise<YTNamespace> {
 export function YouTubePlayer(p: Props) {
   const id = useId().replace(/[^a-zA-Z0-9]/g, "");
   const host = useRef<HTMLDivElement>(null);
-  const mp = useMediaProgress({ lessonId: p.lessonId, trackable: p.trackable, initial: p.initial, questionCount: 0, durationSec: p.durationSec });
+  const mp = useMediaProgress({ lessonId: p.lessonId, trackable: p.trackable, initial: p.initial, questionCount: p.questionCount ?? 0, durationSec: p.durationSec });
 
   useEffect(() => {
     let player: YTPlayer | null = null;
@@ -99,7 +99,7 @@ export function YouTubePlayer(p: Props) {
   return (
     <div>
       <div id={`yt-${id}`} ref={host} className="aspect-video w-full overflow-hidden rounded-2xl bg-ink-900 [&_iframe]:h-full [&_iframe]:w-full" title={p.title} />
-      {p.trackable && <MediaProgressBar state={mp.state} requiredPercent={p.requiredPercent} questionCount={0} quizHref={null} verb="watched" error={mp.error} />}
+      {p.trackable && <MediaProgressBar state={mp.state} requiredPercent={p.requiredPercent} questionCount={p.questionCount ?? 0} verb="watched" error={mp.error} />}
     </div>
   );
 }

@@ -311,6 +311,31 @@ export async function attemptForLearner(db: PrismaClient, actor: Actor, attemptI
   };
 }
 
+/**
+ * The quiz as it appears under its lesson: the open questions, or the latest result with what the learner may do next.
+ * The first attempt opens by itself once the media gate is met, so the questions are simply there when the lesson ends.
+ * A timed quiz never starts by itself (the clock would run before the learner is ready), and a retake is always asked for
+ * with `start`. All rules stay in `quizStateForLearner` and `startAttempt`.
+ */
+export async function lessonQuizForLearner(db: PrismaClient, actor: Actor, lessonId: string, opts: { start?: boolean } = {}) {
+  const s = await quizStateForLearner(db, actor, lessonId);
+  const autoStart = s.attempts.length === 0 && !s.lesson.timeLimitMin;
+  const openId = s.blocked ? null : s.openAttemptId ?? (opts.start || autoStart ? await startAttempt(db, actor, lessonId) : null);
+  const shownId = openId ?? s.attempts[0]?.id ?? null;
+  return {
+    questionCount: s.lesson.questionCount,
+    passingScore: s.lesson.passingScore,
+    timeLimitMin: s.lesson.timeLimitMin,
+    passed: s.passed,
+    attemptsUsed: s.attemptsUsed,
+    attemptsLeft: s.attemptsLeft,
+    canStart: s.canStart,
+    blocked: s.blocked,
+    attempt: shownId ? await attemptForLearner(db, actor, shownId) : null,
+  };
+}
+export type LessonQuizView = Awaited<ReturnType<typeof lessonQuizForLearner>>;
+
 export async function submitAttempt(db: PrismaClient, actor: Actor, attemptId: string, answers: AnswerMap) {
   const profileId = ownProfileId(actor);
   const a = await quizRepository.findAttempt(db, attemptId);
