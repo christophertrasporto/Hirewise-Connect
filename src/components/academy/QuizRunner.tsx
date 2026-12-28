@@ -6,6 +6,7 @@ import { reviewAttemptAction, startAttemptAction, submitAttemptAction, type Subm
 import { idle, type ActionResult } from "@/server/http/action-result";
 import { Field, FormAlert, Input, SubmitButton, Textarea } from "@/components/ui/Form";
 import { cn } from "@/lib/cn";
+import { isWrittenAnswerComplete } from "@/lib/written-answer";
 
 export function StartQuizButton({ lessonId, label }: { lessonId: string; label: string }) {
   const [state, action] = useActionState(startAttemptAction, idle);
@@ -21,7 +22,7 @@ export function StartQuizButton({ lessonId, label }: { lessonId: string; label: 
 const CARD = "rounded-3xl border border-ink-100 bg-white p-5 shadow-soft";
 const COMPACT_PROMPT = "text-[15px] font-semibold leading-relaxed text-ink-900";
 
-export type RunnerQuestion = { questionId: string; type: "MULTIPLE_CHOICE" | "MULTIPLE_SELECT" | "TRUE_FALSE" | "SHORT_ANSWER"; prompt: string; points: number; choices: Array<{ id: string; text: string }> };
+export type RunnerQuestion = { questionId: string; type: "MULTIPLE_CHOICE" | "MULTIPLE_SELECT" | "TRUE_FALSE" | "SHORT_ANSWER"; prompt: string; points: number; choices: Array<{ id: string; text: string }>; /** A written answer that counts once it has this many characters. */ minChars?: number };
 
 /** Takes one attempt. Answers are posted by choice id, so shuffled choices score correctly. */
 export function QuizRunner({ attemptId, questions, expiresAt, courseId, lessonId, passingScore, onSubmitted }: { attemptId: string; questions: RunnerQuestion[]; expiresAt: string | null; courseId: string; lessonId: string; passingScore: number; /** Set when the quiz sits under its lesson: the parent shows the result instead of this component. */ onSubmitted?: () => void }) {
@@ -80,7 +81,7 @@ export function QuizRunner({ attemptId, questions, expiresAt, courseId, lessonId
             {!compact && <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-ink-400">Question {i + 1} · {q.points} pt{q.points === 1 ? "" : "s"}{q.type === "MULTIPLE_SELECT" ? " · choose all that apply" : ""}</p>}
             <p className={compact ? COMPACT_PROMPT : "mt-1.5 text-[16px] font-semibold leading-relaxed text-ink-900"}>{compact && `${i + 1}. `}{q.prompt}{compact && q.type === "MULTIPLE_SELECT" && <span className="font-normal text-ink-500"> (choose all that apply)</span>}</p>
             {q.type === "SHORT_ANSWER" ? (
-              <textarea name={`q:${q.questionId}:text`} rows={3} onChange={(e) => mark(q.questionId, e.target.value.trim() !== "")} placeholder="Type your answer" className="mt-3 w-full rounded-xl border border-ink-200 px-3.5 py-2.5 text-[14.5px] focus:border-brand-500 focus:outline-none" />
+              <textarea name={`q:${q.questionId}:text`} rows={3} onChange={(e) => mark(q.questionId, q.minChars ? isWrittenAnswerComplete(e.target.value) : e.target.value.trim() !== "")} placeholder={q.minChars ? `Write your own answer (at least ${q.minChars} characters)` : "Type your answer"} className="mt-3 w-full rounded-xl border border-ink-200 px-3.5 py-2.5 text-[14.5px] focus:border-brand-500 focus:outline-none" />
             ) : (
               <div className="mt-3 space-y-2">
                 {q.choices.map((c, k) => (

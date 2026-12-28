@@ -19,6 +19,7 @@ export type CatalogCourse = {
   questionCount: number;
   certification: boolean;
   locked: boolean;
+  lockHref: string;
 };
 
 /** Talent catalog: search, category chips, and the cover grid. Filtering is client-side over the already-authorized list. */
@@ -55,7 +56,7 @@ export function CourseCatalog({ courses }: { courses: CatalogCourse[] }) {
           {shown.map((c) => (
             <CourseTile
               key={c.id}
-              href={c.locked ? "/onboarding/welcome-video" : `/courses/${c.id}`}
+              href={c.locked ? c.lockHref : `/courses/${c.id}`}
               cover={{ title: c.title, category: c.category, difficulty: c.difficulty, coverUrl: c.coverUrl }}
               pill={c.locked ? { label: "Locked", tone: "warn", icon: <Lock className="h-3.5 w-3.5" /> } : null}
               action={c.locked ? null : "View course"}

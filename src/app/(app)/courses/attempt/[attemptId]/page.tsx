@@ -27,7 +27,7 @@ export default async function AttemptPage({ params }: { params: Promise<{ attemp
       <Link href={`/courses/${a.courseId}/quiz/${a.lessonId}`} className="mb-4 inline-flex items-center gap-1.5 text-[13.5px] font-medium text-ink-500 hover:text-ink-900"><ArrowLeft className="h-4 w-4" /> {a.lessonTitle}</Link>
       <PageHeader eyebrow={a.courseTitle} title={a.lessonTitle} description={open ? `Answer every question. You need ${a.passingScore}% to pass.` : `Submitted ${fmtDate(a.submittedAt)}`} />
       {open ? (
-        <QuizRunner attemptId={a.id} questions={a.questions.map((q) => ({ questionId: q.questionId, type: q.type, prompt: q.prompt, points: q.points, choices: q.choices }))} expiresAt={a.expiresAt ? a.expiresAt.toISOString() : null} courseId={a.courseId} lessonId={a.lessonId} passingScore={a.passingScore} />
+        <QuizRunner attemptId={a.id} questions={a.questions.map((q) => ({ questionId: q.questionId, type: q.type, prompt: q.prompt, points: q.points, choices: q.choices, minChars: q.minChars }))} expiresAt={a.expiresAt ? a.expiresAt.toISOString() : null} courseId={a.courseId} lessonId={a.lessonId} passingScore={a.passingScore} />
       ) : (
         <>
           <div className="mb-6">

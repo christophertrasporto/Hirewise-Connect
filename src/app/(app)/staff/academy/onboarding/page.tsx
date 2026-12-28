@@ -4,9 +4,11 @@ import { CheckCircle2, Circle } from "lucide-react";
 import { prisma } from "@/server/db/client";
 import { requireActor } from "@/server/auth/require-actor";
 import { onboardingAdminList, ONBOARDING_STATUS_LABELS } from "@/server/services/onboarding.service";
+import { starterCourseAdminView } from "@/server/services/starter-course.service";
 import { ForbiddenError } from "@/server/policies/authorize";
 import { Card, Banner, EmptyState, StatTile, fmtDate } from "@/components/app/ui";
 import { Input } from "@/components/ui/Form";
+import { StarterCourseAdminForm } from "@/components/onboarding/StarterCourseAdminForm";
 import { WelcomeVideoAdminForm } from "@/components/onboarding/WelcomeVideoAdminForm";
 
 export const metadata: Metadata = { title: "Onboarding" };
@@ -22,11 +24,17 @@ export default async function OnboardingAdminPage({ searchParams }: { searchPara
     throw e;
   }
   const { config, rows, summary } = data;
+  const starter = await starterCourseAdminView(prisma, actor);
+  const starterTitle = starter.options.find((o) => o.id === starter.config.courseId)?.title;
 
   return (
     <div className="space-y-6">
       <Card title="Welcome video requirement" description={config.enabled ? `Enabled for ${config.appliesTo === "ALL" ? "all talent" : "new talent"} · ${config.requiredPercent}% required · courses ${config.lockCourses ? "locked until completed" : "not locked"}.` : "Disabled. Talent sign up without a welcome video step."}>
         <WelcomeVideoAdminForm values={{ enabled: config.enabled, title: config.title, instructions: config.instructions, videoUrl: config.videoUrl, hasFile: !!config.storageKey, fileName: config.fileName, durationSec: config.durationSec, requiredPercent: config.requiredPercent, lockCourses: config.lockCourses, appliesTo: config.appliesTo, effectiveFrom: config.effectiveFrom, videoKey: config.videoKey }} />
+      </Card>
+
+      <Card title="Starter course" description={!starter.config.courseId ? "Not set. Learners can enrol in any course." : !starterTitle ? "The chosen course is no longer published and free, so it locks nothing." : starter.config.lockOthers ? `New talent finish "${starterTitle}" before they can enrol in other courses.` : `Written answers in "${starterTitle}" are accepted without a coach. Other courses are not locked.`}>
+        <StarterCourseAdminForm courseId={starterTitle ? starter.config.courseId : null} lockOthers={starter.config.lockOthers} effectiveFrom={starter.config.effectiveFrom} options={starter.options} />
       </Card>
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">

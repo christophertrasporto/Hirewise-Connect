@@ -75,7 +75,7 @@ export function LessonQuiz({ lessonId, courseId, nextHref }: { lessonId: string;
         <QuizRunner
           key={attempt.id}
           attemptId={attempt.id}
-          questions={attempt.questions.map((q) => ({ questionId: q.questionId, type: q.type, prompt: q.prompt, points: q.points, choices: q.choices }))}
+          questions={attempt.questions.map((q) => ({ questionId: q.questionId, type: q.type, prompt: q.prompt, points: q.points, choices: q.choices, minChars: q.minChars }))}
           expiresAt={attempt.expiresAt ? new Date(attempt.expiresAt).toISOString() : null}
           courseId={courseId}
           lessonId={lessonId}

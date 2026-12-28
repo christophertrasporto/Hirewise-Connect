@@ -73,10 +73,10 @@ export default async function BuyCoursePage({ params }: { params: Promise<{ cour
       <div className="grid gap-5 lg:grid-cols-[1.1fr_0.9fr]">
         <div className="space-y-5">
           {onboardingLock && (
-            <Banner tone="warn" title="Watch the welcome video first">
+            <Banner tone="warn" title="Finish onboarding first">
               {onboardingLock.reason}{" "}
               <Link href={onboardingLock.href} className="font-semibold underline underline-offset-2">
-                Watch the welcome video
+                {onboardingLock.action}
               </Link>
               , then come back to check out from the course page.
             </Banner>
@@ -118,7 +118,7 @@ export default async function BuyCoursePage({ params }: { params: Promise<{ cour
 
         <Card title="Payment">
           {onboardingLock ? (
-            <p className="text-[14px] text-ink-600">Checkout opens as soon as you have watched the welcome video.</p>
+            <p className="text-[14px] text-ink-600">Checkout opens as soon as you have finished that step.</p>
           ) : (
             <>
               <PurchaseForm courseId={courseId} priceLabel={pricing.priceLabel} free={pricing.priceCents === 0} methods={methods} allowPromo={!enrollment} />

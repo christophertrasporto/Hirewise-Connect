@@ -5,6 +5,7 @@ import { prisma } from "@/server/db/client";
 import { requireActor } from "@/server/auth/require-actor";
 import { toActionError, formString, type ActionResult } from "@/server/http/action-result";
 import { createWelcomeVideoUploadUrl, updateWelcomeVideoConfig, welcomeVideoConfigSchema } from "@/server/services/onboarding.service";
+import { updateStarterCourse } from "@/server/services/starter-course.service";
 
 export async function saveWelcomeVideoConfigAction(_prev: ActionResult, fd: FormData): Promise<ActionResult> {
   try {
@@ -22,6 +23,19 @@ export async function saveWelcomeVideoConfigAction(_prev: ActionResult, fd: Form
       appliesTo: formString(fd, "appliesTo") || "NEW",
     });
     await updateWelcomeVideoConfig(prisma, actor, input);
+    revalidatePath("/staff/academy/onboarding");
+    revalidatePath("/dashboard");
+    revalidatePath("/courses");
+    return { ok: true };
+  } catch (e) {
+    return toActionError(e);
+  }
+}
+
+export async function saveStarterCourseAction(_prev: ActionResult, fd: FormData): Promise<ActionResult> {
+  try {
+    const actor = await requireActor();
+    await updateStarterCourse(prisma, actor, { courseId: formString(fd, "courseId"), lockOthers: fd.get("lockOthers") === "on" });
     revalidatePath("/staff/academy/onboarding");
     revalidatePath("/dashboard");
     revalidatePath("/courses");
