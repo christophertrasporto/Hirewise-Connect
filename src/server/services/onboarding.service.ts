@@ -9,6 +9,8 @@ import { settingRepository } from "@/server/repositories/setting.repository";
 import { onboardingRepository } from "@/server/repositories/onboarding.repository";
 import { audit } from "@/server/audit/audit";
 import { getStorage, newStorageKey } from "@/server/adapters/storage";
+import { UserMessageError } from "@/server/policies/user-message-error";
+import { starterCourseFor } from "./starter-course.service";
 import { rateLimit } from "@/server/auth/rate-limit";
 import { logger } from "@/server/logger";
 
@@ -111,7 +113,7 @@ export async function welcomeVideoFileUrl(db: PrismaClient, actor: Actor): Promi
 // Checklist and gating
 // ---------------------------------------------------------------------------
 
-export type OnboardingStep = { key: "email" | "profile" | "video" | "courses"; label: string; done: boolean; href: string; detail: string; required: boolean };
+export type OnboardingStep = { key: "email" | "profile" | "video" | "starter" | "courses"; label: string; done: boolean; href: string; detail: string; required: boolean };
 export type OnboardingView = {
   /** False for staff and clients, and for talent the requirement does not apply to. */
   applies: boolean;
@@ -169,8 +171,11 @@ export async function onboardingFor(db: PrismaClient, actor: Actor, opts: { live
     { key: "profile", label: "Complete your basic profile", done: profileDone, href: "/profile", detail: profileDone ? "Done" : `Reach ${PROFILE_COMPLETE_PERCENT}% or submit it for review`, required: true },
   ];
   if (required) steps.push({ key: "video", label: `Watch: ${cfg.title}`, done: videoDone, href: "/onboarding/welcome-video", detail: videoDone ? "Completed" : progress ? `${progress.percent}% watched · ${cfg.requiredPercent}% required` : `About ${cfg.durationSec ? Math.max(1, Math.round(cfg.durationSec / 60)) + " min" : "a few minutes"} · ${cfg.requiredPercent}% required`, required: true });
-  const coursesLocked = required && cfg.lockCourses && !videoDone;
-  steps.push({ key: "courses", label: "Access the Academy courses", done: emailVerified && profileDone && !coursesLocked, href: "/courses", detail: coursesLocked ? "Unlocks after the welcome video" : "Open", required: false });
+  const starter = await starterCourseFor(db, actor);
+  if (starter) steps.push({ key: "starter", label: `Finish the free course: ${starter.title}`, done: starter.done, href: `/courses/${starter.courseId}`, detail: starter.done ? "Completed" : "Watch the lesson and write your own answers", required: true });
+  const videoLocks = required && cfg.lockCourses && !videoDone;
+  const coursesLocked = videoLocks || (!!starter && !starter.done);
+  steps.push({ key: "courses", label: "Access the Academy courses", done: emailVerified && profileDone && !coursesLocked, href: "/courses", detail: videoLocks ? "Unlocks after the welcome video" : coursesLocked ? "Unlocks after the free course" : "Open", required: false });
   const requiredSteps = steps.filter((s) => s.required);
   const completed = requiredSteps.filter((s) => s.done).length;
   return {
@@ -180,22 +185,55 @@ export async function onboardingFor(db: PrismaClient, actor: Actor, opts: { live
     total: requiredSteps.length,
     done: completed === requiredSteps.length,
     coursesLocked,
-    lockReason: coursesLocked ? `Watch "${cfg.title}" to unlock the courses.` : null,
+    lockReason: videoLocks ? `Watch "${cfg.title}" to unlock the courses.` : coursesLocked ? `Finish "${starter!.title}" to unlock the courses.` : null,
     status: statusOf({ emailVerified, profileDone, videoRequired: required, videoDone }),
     video: { required, title: cfg.title, percent: progress?.percent ?? 0, requiredPercent: cfg.requiredPercent, completedAt: progress?.completedAt ?? null, lastPositionSec: progress?.lastPositionSec ?? 0 },
   };
 }
 
-/** Used by the Academy: are this talent's courses locked behind the welcome video? */
-export async function coursesLockedFor(db: PrismaClient, actor: Actor): Promise<{ locked: boolean; reason: string | null }> {
-  if (actor.role !== "AGENT") return { locked: false, reason: null };
+export type CoursesLock = {
+  locked: boolean;
+  reason: string | null;
+  /** Where the learner goes to unlock, and what the link says. */
+  href: string;
+  action: string;
+  kind: "WELCOME_VIDEO" | "STARTER_COURSE";
+  /** The one course that stays open while the rest are locked. */
+  openCourseId: string | null;
+};
+const UNLOCKED: CoursesLock = { locked: false, reason: null, href: "/onboarding/welcome-video", action: "Watch the welcome video", kind: "WELCOME_VIDEO", openCourseId: null };
+
+/** Used by the Academy: are this talent's courses locked behind the welcome video or the starter course? */
+export async function coursesLockedFor(db: PrismaClient, actor: Actor): Promise<CoursesLock> {
+  if (actor.role !== "AGENT") return UNLOCKED;
+  return (await welcomeVideoLock(db, actor)) ?? (await starterCourseLock(db, actor)) ?? UNLOCKED;
+}
+
+async function welcomeVideoLock(db: PrismaClient, actor: Actor): Promise<CoursesLock | null> {
   const cfg = await getWelcomeVideoConfig(db);
-  if (!cfg.enabled || !cfg.lockCourses) return { locked: false, reason: null };
+  if (!cfg.enabled || !cfg.lockCourses) return null;
   const u = await onboardingRepository.userBasics(db, actor.userId);
-  if (!u || !videoRequiredFor(cfg, u.createdAt)) return { locked: false, reason: null };
+  if (!u || !videoRequiredFor(cfg, u.createdAt)) return null;
   const progress = await onboardingRepository.progress(db, u.id, cfg.videoKey);
-  if (progress?.completedAt) return { locked: false, reason: null };
-  return { locked: true, reason: `Watch "${cfg.title}" on your dashboard to unlock the Academy.` };
+  if (progress?.completedAt) return null;
+  return { ...UNLOCKED, locked: true, reason: `Watch "${cfg.title}" on your dashboard to unlock the Academy.` };
+}
+
+async function starterCourseLock(db: PrismaClient, actor: Actor): Promise<CoursesLock | null> {
+  const starter = await starterCourseFor(db, actor);
+  if (!starter || starter.done) return null;
+  return { locked: true, reason: `Finish the free course "${starter.title}" and write your answers to unlock the other courses.`, href: `/courses/${starter.courseId}`, action: "Open the free course", kind: "STARTER_COURSE", openCourseId: starter.courseId };
+}
+
+/** Whether this lock holds back this course. */
+export const isCourseLocked = (lock: CoursesLock, courseId: string) => lock.locked && lock.openCourseId !== courseId;
+
+/** Every path by which a learner enrols calls this before creating the enrolment. */
+export async function assertCourseUnlocked(db: PrismaClient, actor: Actor, courseId: string): Promise<void> {
+  const lock = await coursesLockedFor(db, actor);
+  if (!isCourseLocked(lock, courseId)) return;
+  const reason = lock.reason ?? "Finish your onboarding checklist before enrolling.";
+  throw lock.kind === "STARTER_COURSE" ? new UserMessageError(reason) : new ForbiddenError(reason);
 }
 
 // ---------------------------------------------------------------------------

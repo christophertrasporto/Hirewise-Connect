@@ -10,7 +10,7 @@ import { audit } from "@/server/audit/audit";
 import { publishEvent } from "@/server/events/outbox";
 import { rateLimit } from "@/server/auth/rate-limit";
 import { sourceForSelfEnrolment } from "@/server/services/credential.service";
-import { coursesLockedFor } from "./onboarding.service";
+import { assertCourseUnlocked } from "./onboarding.service";
 import { settleEnrollmentPaymentTx } from "./academy.service";
 import { priceLabel } from "@/server/views/academy.views";
 
@@ -134,10 +134,9 @@ export async function redeemAccessCode(db: PrismaClient, actor: Actor, rawCode: 
   const course = await academyRepository.findCourse(db, code.courseId);
   if (!course || course.status !== "PUBLISHED" || course.externalUrl) throw refused();
 
-  // Same onboarding rule as enrolling by hand: a new enrolment waits for the welcome video when staff require it.
+  // Same onboarding rule as enrolling by hand: a new enrolment waits for the welcome video or the starter course when staff require it.
   if (!(await academyRepository.findEnrollment(db, course.id, profileId))) {
-    const lock = await coursesLockedFor(db, actor);
-    if (lock.locked) throw new ForbiddenError(lock.reason ?? "Finish your onboarding checklist before enrolling.");
+    await assertCourseUnlocked(db, actor, course.id);
   }
 
   await db.$transaction(async (tx) => {

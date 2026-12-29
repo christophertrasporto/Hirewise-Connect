@@ -153,6 +153,7 @@ export const SETTING_META: Record<SettingKey, { label: string; help: string; kin
   marketplaceAccess: { label: "Marketplace access", help: "GATED: only active, agreement-accepted clients (Q2).", kind: "enum", options: ["GATED", "PUBLIC"] },
   matchWeights: { label: "Match weights", help: "Points per soft rule for requirement matching (Section 10).", kind: "json" },
   onboardingWelcomeVideo: { label: "Welcome video (onboarding)", help: "Configured under Staff → Academy → Onboarding; shown here read-only.", kind: "json" },
+  starterCourse: { label: "Starter course (onboarding)", help: "Configured under Staff → Academy → Onboarding; shown here read-only.", kind: "json" },
   identity: { label: "Identity and duplicate detection", help: "Fresh profile on rejoining an agency, phone matching, emailing the existing address on a duplicate sign-up, continuation link validity (Identity phase 1).", kind: "json" },
   terms: { label: "Unified terms", help: "Whether staff accounts must also accept the Terms & Platform Agreement (off by default to avoid locking out the admin on deploy).", kind: "json" },
   opportunities: { label: "Opportunities and submissions", help: "Whether a submitted agent needs an active certification or final assessment, and how many open submissions an agency may hold per opportunity (v2 phase 6b).", kind: "json" },

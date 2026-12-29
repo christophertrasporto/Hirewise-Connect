@@ -48,7 +48,7 @@ export default async function WelcomeVideoPage() {
                 <ol className="space-y-2 text-[13.5px] text-ink-600">
                   <li>1. Watch the video. Pausing is fine; skipping ahead is not counted.</li>
                   <li>2. The step completes automatically at {cfg.requiredPercent}%.</li>
-                  <li>3. {onboarding.coursesLocked ? "The Academy courses unlock right away." : "Return to your dashboard checklist."}</li>
+                  <li>3. {onboarding.coursesLocked && !onboarding.steps.some((s) => s.key === "starter" && !s.done) ? "The Academy courses unlock right away." : "Return to your dashboard checklist."}</li>
                 </ol>
               )}
             </Card>

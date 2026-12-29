@@ -11,6 +11,8 @@ import { assertLearnerOwnsLesson } from "@/server/policies/lesson-access";
 import { loadEditableCourse } from "./academy.service";
 import { recalculateCourseProgress, assertLessonUnlocked } from "./progress.service";
 import { recordLessonVersion } from "./lesson-version.service";
+import { acceptsWrittenAnswers } from "./starter-course.service";
+import { WRITTEN_ANSWER_MIN_CHARS, isWrittenAnswerComplete } from "@/lib/written-answer";
 
 /**
  * One question system for quizzes, assessments, and audiobook quizzes (Course Builder phase 3).
@@ -152,6 +154,8 @@ export type SnapshotQuestion = {
   /** Never sent to the learner before submission. */
   correctChoiceIds: string[];
   keywords: string[];
+  /** Starter course: a short answer without keywords counts once it is written, with no coach review. */
+  acceptWritten?: boolean;
 };
 export type AnswerMap = Record<string, string[] | string>;
 
@@ -170,25 +174,32 @@ function shuffle<T>(items: T[], rnd: () => number = Math.random): T[] {
 }
 
 /** Build the frozen question set for one attempt: random draw, then optional answer shuffle. */
-export function buildSnapshot(questions: Array<{ id: string; version: number; type: SnapshotQuestion["type"]; prompt: string; points: number; explanation: string | null; keywords: string[]; choices: Array<{ id: string; text: string; isCorrect: boolean }> }>, opts: { randomizeCount: number | null; shuffleAnswers: boolean }, rnd: () => number = Math.random): SnapshotQuestion[] {
+export function buildSnapshot(questions: Array<{ id: string; version: number; type: SnapshotQuestion["type"]; prompt: string; points: number; explanation: string | null; keywords: string[]; choices: Array<{ id: string; text: string; isCorrect: boolean }> }>, opts: { randomizeCount: number | null; shuffleAnswers: boolean; acceptWritten?: boolean }, rnd: () => number = Math.random): SnapshotQuestion[] {
   const pool = opts.randomizeCount && opts.randomizeCount < questions.length ? shuffle(questions, rnd).slice(0, opts.randomizeCount) : questions;
   return pool.map((q) => {
     const choices = opts.shuffleAnswers ? shuffle(q.choices, rnd) : q.choices;
-    return { questionId: q.id, version: q.version, type: q.type, prompt: q.prompt, points: q.points, explanation: q.explanation, choices: choices.map((c) => ({ id: c.id, text: c.text })), correctChoiceIds: q.choices.filter((c) => c.isCorrect).map((c) => c.id), keywords: q.keywords };
+    return { questionId: q.id, version: q.version, type: q.type, prompt: q.prompt, points: q.points, explanation: q.explanation, choices: choices.map((c) => ({ id: c.id, text: c.text })), correctChoiceIds: q.choices.filter((c) => c.isCorrect).map((c) => c.id), keywords: q.keywords, ...(opts.acceptWritten && q.type === "SHORT_ANSWER" && !q.keywords.length ? { acceptWritten: true } : {}) };
   });
 }
 
 const norm = (s: string) => s.toLowerCase().replace(/\s+/g, " ").trim();
 
 /** Grade an answer map against a snapshot. Choice-based questions are all-or-nothing by id set. */
-export function gradeSnapshot(snapshot: SnapshotQuestion[], answers: AnswerMap): { scorePercent: number; earned: number; total: number; perQuestion: Array<{ questionId: string; correct: boolean | null; earned: number }>; needsReview: boolean } {
+export function gradeSnapshot(snapshot: SnapshotQuestion[], answers: AnswerMap): { scorePercent: number; earned: number; total: number; perQuestion: Array<{ questionId: string; correct: boolean | null; earned: number }>; needsReview: boolean; missingWritten: boolean } {
   const total = snapshot.reduce((s, q) => s + q.points, 0) || 1;
   let earned = 0;
   let needsReview = false;
+  let missingWritten = false;
   const perQuestion = snapshot.map((q) => {
     const raw = answers[q.questionId];
     if (q.type === "SHORT_ANSWER") {
       const text = typeof raw === "string" ? raw : Array.isArray(raw) ? raw.join(" ") : "";
+      if (q.acceptWritten) {
+        const written = isWrittenAnswerComplete(text);
+        if (written) earned += q.points;
+        else missingWritten = true;
+        return { questionId: q.questionId, correct: written, earned: written ? q.points : 0 };
+      }
       if (!q.keywords.length) {
         if (text.trim()) needsReview = true;
         return { questionId: q.questionId, correct: null, earned: 0 };
@@ -203,7 +214,7 @@ export function gradeSnapshot(snapshot: SnapshotQuestion[], answers: AnswerMap):
     if (ok) earned += q.points;
     return { questionId: q.questionId, correct: ok, earned: ok ? q.points : 0 };
   });
-  return { scorePercent: Math.round((earned / total) * 100), earned, total: snapshot.reduce((s, q) => s + q.points, 0), perQuestion, needsReview };
+  return { scorePercent: Math.round((earned / total) * 100), earned, total: snapshot.reduce((s, q) => s + q.points, 0), perQuestion, needsReview, missingWritten };
 }
 
 type LessonForQuiz = NonNullable<Awaited<ReturnType<typeof quizRepository.findQuizLesson>>>;
@@ -264,7 +275,8 @@ export async function startAttempt(db: PrismaClient, actor: Actor, lessonId: str
   const state = await quizStateForLearner(db, actor, lessonId);
   if (!state.canStart) throw new Error(state.blocked ?? "You cannot start this quiz right now.");
   const published = await quizRepository.listForLesson(db, lesson.id, "PUBLISHED");
-  const snapshot = buildSnapshot(published.map((q) => ({ id: q.id, version: q.version, type: q.type, prompt: q.prompt, points: q.points, explanation: q.explanation, keywords: q.keywords, choices: q.choices })), { randomizeCount: lesson.randomizeCount, shuffleAnswers: lesson.shuffleAnswers });
+  const acceptWritten = await acceptsWrittenAnswers(db, lesson.module.courseId);
+  const snapshot = buildSnapshot(published.map((q) => ({ id: q.id, version: q.version, type: q.type, prompt: q.prompt, points: q.points, explanation: q.explanation, keywords: q.keywords, choices: q.choices })), { randomizeCount: lesson.randomizeCount, shuffleAnswers: lesson.shuffleAnswers, acceptWritten });
   return db.$transaction(async (tx) => {
     const attempt = await quizRepository.createAttempt(tx, { lessonId: lesson.id, agentProfileId: profileId, lessonVersion: lesson.version, questionSnapshot: snapshot as unknown as Prisma.InputJsonValue, expiresAt: lesson.timeLimitMin ? new Date(Date.now() + lesson.timeLimitMin * 60_000) : null });
     const progress = await quizRepository.progress(tx, lesson.id, profileId);
@@ -275,7 +287,7 @@ export async function startAttempt(db: PrismaClient, actor: Actor, lessonId: str
 }
 
 function stripForLearner(q: SnapshotQuestion) {
-  return { questionId: q.questionId, type: q.type, prompt: q.prompt, points: q.points, choices: q.choices };
+  return { questionId: q.questionId, type: q.type, prompt: q.prompt, points: q.points, choices: q.choices, minChars: q.acceptWritten ? WRITTEN_ANSWER_MIN_CHARS : undefined };
 }
 
 /** The attempt as the learner may see it. Before submission: questions only. After: result and, per lesson settings, the answer key. */
@@ -348,13 +360,14 @@ export async function submitAttempt(db: PrismaClient, actor: Actor, attemptId: s
   const manual = lesson.reviewMode === "MANUAL" || (lesson.reviewMode === "BOTH" && grade.needsReview) || (lesson.reviewMode === "AUTO" && grade.needsReview);
   const pending = !expired && manual;
   const pass = passMark(lesson as never);
-  const passed = expired ? false : pending ? null : grade.scorePercent >= pass;
+  // Every written answer has to be there, whatever the pass mark.
+  const passed = expired ? false : pending ? null : grade.scorePercent >= pass && !grade.missingWritten;
   const result = await db.$transaction(async (tx) => {
     await quizRepository.finishAttempt(tx, a.id, { status: expired ? "EXPIRED" : pending ? "PENDING_REVIEW" : "SUBMITTED", answers: answers as Prisma.InputJsonValue, scorePercent: grade.scorePercent, passed, submittedAt: new Date() });
     const finished = (await quizRepository.attemptsFor(tx, lesson.id, profileId)).filter((x) => x.status !== "IN_PROGRESS").length;
     const attemptsLeft = lesson.maxAttempts === null ? Infinity : lesson.maxAttempts - finished;
     const progress = await quizRepository.progress(tx, lesson.id, profileId);
-    const completesAnyway = !lesson.module.course.completionRequiresQuizPass && !pending && !expired;
+    const completesAnyway = !lesson.module.course.completionRequiresQuizPass && !pending && !expired && !grade.missingWritten;
     if (passed || completesAnyway) {
       if (!progress?.completedAt) await quizRepository.upsertProgress(tx, lesson.id, profileId, { status: "COMPLETED", completedAt: new Date(), lessonVersion: lesson.version });
     } else if (!progress?.completedAt) {

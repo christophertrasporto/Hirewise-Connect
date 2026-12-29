@@ -35,7 +35,7 @@ export default async function AcademyPage() {
       {lock.locked && (
         <div className="mb-6">
           <Banner tone="warn" title="Courses are locked until you finish onboarding">
-            {lock.reason} <Link href="/onboarding/welcome-video" className="font-semibold underline underline-offset-2">Watch it now</Link>.
+            {lock.reason} <Link href={lock.href} className="font-semibold underline underline-offset-2">{lock.action}</Link>.
           </Banner>
         </div>
       )}
@@ -69,7 +69,7 @@ export default async function AcademyPage() {
         {available.length === 0 ? (
           <Card><EmptyState title={mine.length ? "You are enrolled in every published course" : "No courses published yet"} description="Coaches are preparing new courses. Check back soon." /></Card>
         ) : (
-          <CourseCatalog courses={available.map((c) => ({ id: c.id, title: c.title, category: c.category, description: c.description, difficulty: c.difficulty, coverUrl: c.coverUrl, priceCents: c.priceCents, priceLabel: c.priceLabel, lessonCount: c.lessonCount, questionCount: c.questionCount, certification: !!c.certification, locked: c.locked }))} />
+          <CourseCatalog courses={available.map((c) => ({ id: c.id, title: c.title, category: c.category, description: c.description, difficulty: c.difficulty, coverUrl: c.coverUrl, priceCents: c.priceCents, priceLabel: c.priceLabel, lessonCount: c.lessonCount, questionCount: c.questionCount, certification: !!c.certification, locked: c.locked, lockHref: c.lockHref }))} />
         )}
       </section>
     </>

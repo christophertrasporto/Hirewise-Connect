@@ -15,7 +15,7 @@ import { toCourseAgentView, toCourseCoachView, toEnrollmentAgentView } from "@/s
 import { getStorage, newStorageKey } from "@/server/adapters/storage";
 import { rateLimit } from "@/server/auth/rate-limit";
 import type { LessonWrite } from "@/server/repositories/academy.repository";
-import { coursesLockedFor } from "./onboarding.service";
+import { assertCourseUnlocked, coursesLockedFor, isCourseLocked } from "./onboarding.service";
 import { recalculateAllForCourse, lockedLessonsFor, assertLessonUnlocked } from "./progress.service";
 import { assertCanWatchLesson, entitledToCourse } from "@/server/policies/lesson-access";
 import { getEnv } from "@/server/env";
@@ -718,7 +718,7 @@ function ownProfileId(actor: Actor) {
   return actor.agentProfileId;
 }
 
-/** Catalog with enrolment state. While the onboarding welcome video is outstanding, un-enrolled courses are marked locked. */
+/** Catalog with enrolment state. While the welcome video or the starter course is outstanding, un-enrolled courses are marked locked. */
 export async function catalogForAgent(db: PrismaClient, actor: Actor) {
   const profileId = ownProfileId(actor);
   const [courses, enrollments, lock] = await Promise.all([academyRepository.listCourses(db, { status: ["PUBLISHED"] }), academyRepository.listEnrollmentsForAgent(db, profileId), coursesLockedFor(db, actor)]);
@@ -726,7 +726,8 @@ export async function catalogForAgent(db: PrismaClient, actor: Actor) {
   const covers = await coverUrlsFor(courses);
   return courses.map((c) => {
     const enrollment = byCourse.has(c.id) ? toEnrollmentAgentView(byCourse.get(c.id)!) : null;
-    return { ...toCourseAgentView(c), coverUrl: covers.get(c.id) ?? null, enrollment, locked: lock.locked && !enrollment, lockReason: lock.locked && !enrollment ? lock.reason : null };
+    const locked = !enrollment && isCourseLocked(lock, c.id);
+    return { ...toCourseAgentView(c), coverUrl: covers.get(c.id) ?? null, enrollment, locked, lockReason: locked ? lock.reason : null, lockHref: lock.href };
   });
 }
 
@@ -742,8 +743,7 @@ export async function enrol(db: PrismaClient, actor: Actor, courseId: string, pr
   if (!c || c.status !== "PUBLISHED") throw new NotFoundError();
   if (c.externalUrl) throw new UserMessageError(`This course is taught on ${c.externalProvider ?? "a partner's"} site. Use the Take this course button to go there.`);
   if (await academyRepository.findEnrollment(db, courseId, profileId)) return;
-  const lock = await coursesLockedFor(db, actor);
-  if (lock.locked) throw new ForbiddenError(lock.reason ?? "Finish your onboarding checklist before enrolling.");
+  await assertCourseUnlocked(db, actor, courseId);
   const code = promoCode?.trim();
   if (code) rateLimit(`promo:${actor.userId}`, 20, 60 * 60_000);
   await db.$transaction(async (tx) => {
@@ -768,7 +768,7 @@ export async function getEnrollmentForAgent(db: PrismaClient, actor: Actor, cour
     const c = await academyRepository.findCourse(db, courseId);
     if (!c || c.status !== "PUBLISHED") throw new NotFoundError();
     const lock = await coursesLockedFor(db, actor);
-    return { course: { ...toCourseAgentView(c), coverUrl: await coverUrlFor(c) }, enrollment: null, lessonProgress: {} as LessonProgressMap, submissions: {} as Record<string, SubmissionLearnerView>, lockedLessons: {} as Record<string, string>, courseProgress: null, locked: lock.locked ? { kind: "ONBOARDING" as const, reason: lock.reason ?? "Finish your onboarding checklist first.", href: "/onboarding/welcome-video" } : null };
+    return { course: { ...toCourseAgentView(c), coverUrl: await coverUrlFor(c) }, enrollment: null, lessonProgress: {} as LessonProgressMap, submissions: {} as Record<string, SubmissionLearnerView>, lockedLessons: {} as Record<string, string>, courseProgress: null, locked: isCourseLocked(lock, courseId) ? { kind: "ONBOARDING" as const, reason: lock.reason ?? "Finish your onboarding checklist first.", href: lock.href, action: lock.action } : null };
   }
   // v2 phase 4: agency-sponsored access ends with the membership.
   const revoked = accessRevoked(e);
@@ -782,7 +782,7 @@ export async function getEnrollmentForAgent(db: PrismaClient, actor: Actor, cour
   return {
     submissions,
     lockedLessons,
-    locked: revoked ? { kind: "REVOKED" as const, reason: e.revokeReason ?? "Access to this course ended with your agency membership.", href: "/courses" } : (null as null | { kind: "ONBOARDING" | "REVOKED"; reason: string; href: string }),
+    locked: revoked ? { kind: "REVOKED" as const, reason: e.revokeReason ?? "Access to this course ended with your agency membership.", href: "/courses", action: "Back to courses" } : (null as null | { kind: "ONBOARDING" | "REVOKED"; reason: string; href: string; action: string }),
     course: { ...toCourseAgentView(e.course, unlocked), coverUrl: await coverUrlFor(e.course) },
     enrollment: { ...toEnrollmentAgentView(e), promo: await promoForEnrollment(db, e.id) },
     lessonProgress: Object.fromEntries(progressRows.map((p) => [p.lessonId, { status: p.status, completedAt: p.completedAt, mediaPercent: p.mediaPercent, lastPositionSec: p.lastPositionSec, mediaCompletedAt: p.mediaCompletedAt }])) as LessonProgressMap,

@@ -124,6 +124,15 @@ export const SETTING_SCHEMAS = {
       videoKey: z.string().default("v1"),
     })
     .default(() => ({ enabled: false, title: "Welcome to Hirewise", instructions: "", videoUrl: null, storageKey: null, fileName: null, durationSec: null, requiredPercent: 90, lockCourses: true, appliesTo: "NEW" as const, effectiveFrom: null, videoKey: "v1" })),
+  /** Starter course: written answers there are accepted without a coach, and it can hold back the others for new talent (edited under Staff → Academy → Onboarding). */
+  starterCourse: z
+    .object({
+      courseId: z.string().nullable().default(null),
+      lockOthers: z.boolean().default(false),
+      /** Talent who signed up at or after this instant are held back. Set each time the lock is switched on. */
+      effectiveFrom: z.string().datetime().nullable().default(null),
+    })
+    .default(() => ({ courseId: null, lockOthers: false, effectiveFrom: null })),
   /** Coach Wallet. Money is integer minor units. The coach share is locked on each earning at the sale. */
   coachWallet: z
     .object({
